@@ -36,9 +36,8 @@ class MallYaHomePage extends StatelessWidget {
         MallService.warmUp(ctl.code);
 
         List<MallYaMenuItem> items(List<String> labels) => [
-              for (final l in labels)
-                ...ctl.menuItems.where((i) => i.label == l),
-            ];
+          for (final l in labels) ...ctl.menuItems.where((i) => i.label == l),
+        ];
 
         return Scaffold(
           backgroundColor: AppColors.scaffoldBg,
@@ -179,7 +178,10 @@ class _BoutonRond extends StatelessWidget {
           side: const BorderSide(color: Colors.white54),
           shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         icon: Icon(icon, size: 18),
         label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),

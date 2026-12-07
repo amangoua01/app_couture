@@ -29,49 +29,50 @@ class MallSettingsPage extends StatelessWidget {
               foregroundColor: Colors.white,
               elevation: 0,
             ),
-            body: ctl.loading
-                ? const _LoadingSkeleton()
-                : Column(
-                    children: [
-                      const CTabBar(
-                        tabs: ['Général', 'Nouveautés', 'Promos', 'Réseaux'],
-                      ),
-                      Expanded(
-                        child: TabBarView(
-                          children: [
-                            _GeneralTab(ctl: ctl),
-                            _HeaderTab(
-                              badgeCtl: ctl.nouveauHeaderBadgeCtl,
-                              titleCtl: ctl.nouveauHeaderTitleCtl,
-                              subtitleCtl: ctl.nouveauHeaderSubtitleCtl,
-                              descriptionCtl: ctl.nouveauHeaderDescriptionCtl,
-                              icon: Icons.new_releases_rounded,
-                              color: const Color(0xFF1565C0),
-                              label: 'Nouveautés',
-                              hint:
-                                  'Bandeau affiché au-dessus de vos modèles marqués "Nouveau".',
-                              onSave: ctl.saveNouveau,
-                              saving: ctl.saving,
-                            ),
-                            _HeaderTab(
-                              badgeCtl: ctl.promoHeaderBadgeCtl,
-                              titleCtl: ctl.promoHeaderTitleCtl,
-                              subtitleCtl: ctl.promoHeaderSubtitleCtl,
-                              descriptionCtl: ctl.promoHeaderDescriptionCtl,
-                              icon: Icons.local_offer_rounded,
-                              color: const Color(0xFFC2185B),
-                              label: 'Promotions',
-                              hint:
-                                  'Bandeau affiché au-dessus de vos modèles en promotion.',
-                              onSave: ctl.savePromo,
-                              saving: ctl.saving,
-                            ),
-                            _ReseauxTab(ctl: ctl),
-                          ],
+            body:
+                ctl.loading
+                    ? const _LoadingSkeleton()
+                    : Column(
+                      children: [
+                        const CTabBar(
+                          tabs: ['Général', 'Nouveautés', 'Promos', 'Réseaux'],
                         ),
-                      ),
-                    ],
-                  ),
+                        Expanded(
+                          child: TabBarView(
+                            children: [
+                              _GeneralTab(ctl: ctl),
+                              _HeaderTab(
+                                badgeCtl: ctl.nouveauHeaderBadgeCtl,
+                                titleCtl: ctl.nouveauHeaderTitleCtl,
+                                subtitleCtl: ctl.nouveauHeaderSubtitleCtl,
+                                descriptionCtl: ctl.nouveauHeaderDescriptionCtl,
+                                icon: Icons.new_releases_rounded,
+                                color: const Color(0xFF1565C0),
+                                label: 'Nouveautés',
+                                hint:
+                                    'Bandeau affiché au-dessus de vos modèles marqués "Nouveau".',
+                                onSave: ctl.saveNouveau,
+                                saving: ctl.saving,
+                              ),
+                              _HeaderTab(
+                                badgeCtl: ctl.promoHeaderBadgeCtl,
+                                titleCtl: ctl.promoHeaderTitleCtl,
+                                subtitleCtl: ctl.promoHeaderSubtitleCtl,
+                                descriptionCtl: ctl.promoHeaderDescriptionCtl,
+                                icon: Icons.local_offer_rounded,
+                                color: const Color(0xFFC2185B),
+                                label: 'Promotions',
+                                hint:
+                                    'Bandeau affiché au-dessus de vos modèles en promotion.',
+                                onSave: ctl.savePromo,
+                                saving: ctl.saving,
+                              ),
+                              _ReseauxTab(ctl: ctl),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
           ),
         );
       },
@@ -97,43 +98,49 @@ class _GeneralTab extends StatelessWidget {
           subtitle: 'Visibles par vos clients sur le Mall.',
         ),
         const Gap(16),
-        _Card(children: [
-          CTextFormField(
-            externalLabel: 'Nom de la boutique',
-            require: true,
-            controller: ctl.libelleCtl,
-            textCapitalization: TextCapitalization.words,
-          ),
-          CTextFormField(
-            externalLabel: 'Email de contact',
-            controller: ctl.emailCtl,
-            keyboardType: TextInputType.emailAddress,
-          ),
-          CTextFormField(
-            externalLabel: 'Téléphone',
-            controller: ctl.numeroCtl,
-            keyboardType: TextInputType.phone,
-          ),
-          CTextFormField(
-            externalLabel: 'Description / À propos',
-            controller: ctl.descriptionCtl,
-            maxLines: 4,
-            margin: EdgeInsets.zero,
-            textCapitalization: TextCapitalization.sentences,
-          ),
-        ]),
+        _Card(
+          children: [
+            CTextFormField(
+              externalLabel: 'Nom de la boutique',
+              require: true,
+              controller: ctl.libelleCtl,
+              textCapitalization: TextCapitalization.words,
+            ),
+            CTextFormField(
+              externalLabel: 'Email de contact',
+              controller: ctl.emailCtl,
+              keyboardType: TextInputType.emailAddress,
+            ),
+            CTextFormField(
+              externalLabel: 'Téléphone',
+              controller: ctl.numeroCtl,
+              keyboardType: TextInputType.phone,
+            ),
+            CTextFormField(
+              externalLabel: 'Description / À propos',
+              controller: ctl.descriptionCtl,
+              maxLines: 4,
+              margin: EdgeInsets.zero,
+              textCapitalization: TextCapitalization.sentences,
+            ),
+          ],
+        ),
         const Gap(24),
         CButton(
           title: 'Enregistrer',
           color: AppColors.primary,
           enabled: !ctl.saving,
-          icon: ctl.saving
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white))
-              : null,
+          icon:
+              ctl.saving
+                  ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                  : null,
           onPressed: ctl.saveGeneral,
         ),
       ],
@@ -180,42 +187,48 @@ class _HeaderTab extends StatelessWidget {
           subtitle: hint,
         ),
         const Gap(16),
-        _Card(children: [
-          CTextFormField(
-            externalLabel: 'Badge (ex : Collections Récentes)',
-            controller: badgeCtl,
-            textCapitalization: TextCapitalization.sentences,
-          ),
-          CTextFormField(
-            externalLabel: 'Titre principal',
-            controller: titleCtl,
-            textCapitalization: TextCapitalization.sentences,
-          ),
-          CTextFormField(
-            externalLabel: 'Sous-titre',
-            controller: subtitleCtl,
-            textCapitalization: TextCapitalization.sentences,
-          ),
-          CTextFormField(
-            externalLabel: 'Description longue',
-            controller: descriptionCtl,
-            maxLines: 4,
-            margin: EdgeInsets.zero,
-            textCapitalization: TextCapitalization.sentences,
-          ),
-        ]),
+        _Card(
+          children: [
+            CTextFormField(
+              externalLabel: 'Badge (ex : Collections Récentes)',
+              controller: badgeCtl,
+              textCapitalization: TextCapitalization.sentences,
+            ),
+            CTextFormField(
+              externalLabel: 'Titre principal',
+              controller: titleCtl,
+              textCapitalization: TextCapitalization.sentences,
+            ),
+            CTextFormField(
+              externalLabel: 'Sous-titre',
+              controller: subtitleCtl,
+              textCapitalization: TextCapitalization.sentences,
+            ),
+            CTextFormField(
+              externalLabel: 'Description longue',
+              controller: descriptionCtl,
+              maxLines: 4,
+              margin: EdgeInsets.zero,
+              textCapitalization: TextCapitalization.sentences,
+            ),
+          ],
+        ),
         const Gap(24),
         CButton(
           title: 'Enregistrer',
           color: color,
           enabled: !saving,
-          icon: saving
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white))
-              : null,
+          icon:
+              saving
+                  ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                  : null,
           onPressed: onSave,
         ),
       ],
@@ -242,52 +255,64 @@ class _ReseauxTab extends StatelessWidget {
               'Ajoutez vos liens pour que vos clients puissent vous suivre.',
         ),
         const Gap(16),
-        _Card(children: [
-          _SocialField(
+        _Card(
+          children: [
+            _SocialField(
               icon: Icons.chat_rounded,
               color: const Color(0xFF25D366),
               label: 'WhatsApp',
               controller: ctl.whatsappCtl,
-              keyboardType: TextInputType.phone),
-          _SocialField(
+              keyboardType: TextInputType.phone,
+            ),
+            _SocialField(
               icon: Icons.facebook_rounded,
               color: const Color(0xFF1877F2),
               label: 'Facebook',
-              controller: ctl.facebookCtl),
-          _SocialField(
+              controller: ctl.facebookCtl,
+            ),
+            _SocialField(
               icon: Icons.camera_alt_rounded,
               color: const Color(0xFFE1306C),
               label: 'Instagram',
-              controller: ctl.instagramCtl),
-          _SocialField(
+              controller: ctl.instagramCtl,
+            ),
+            _SocialField(
               icon: Icons.music_note_rounded,
               color: Colors.black,
               label: 'TikTok',
-              controller: ctl.tiktokCtl),
-          _SocialField(
+              controller: ctl.tiktokCtl,
+            ),
+            _SocialField(
               icon: Icons.alternate_email_rounded,
               color: const Color(0xFF1DA1F2),
               label: 'Twitter / X',
-              controller: ctl.twitterCtl),
-          _SocialField(
+              controller: ctl.twitterCtl,
+            ),
+            _SocialField(
               icon: Icons.play_circle_rounded,
               color: const Color(0xFFFF0000),
               label: 'YouTube',
               controller: ctl.youtubeCtl,
-              isLast: true),
-        ]),
+              isLast: true,
+            ),
+          ],
+        ),
         const Gap(24),
         CButton(
           title: 'Enregistrer',
           color: const Color(0xFF37474F),
           enabled: !ctl.saving,
-          icon: ctl.saving
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white))
-              : null,
+          icon:
+              ctl.saving
+                  ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                  : null,
           onPressed: ctl.saveReseaux,
         ),
       ],
@@ -334,11 +359,12 @@ class _SectionHeader extends StatelessWidget {
   final Color color;
   final String title;
   final String subtitle;
-  const _SectionHeader(
-      {required this.icon,
-      required this.color,
-      required this.title,
-      required this.subtitle});
+  const _SectionHeader({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -357,11 +383,18 @@ class _SectionHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title,
-                  style: TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w800, color: color)),
-              Text(subtitle,
-                  style: const TextStyle(fontSize: 11, color: Colors.grey)),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+              Text(
+                subtitle,
+                style: const TextStyle(fontSize: 11, color: Colors.grey),
+              ),
             ],
           ),
         ),
@@ -383,13 +416,16 @@ class _Card extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 4)),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start, children: children),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
     );
   }
 }

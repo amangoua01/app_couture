@@ -33,8 +33,9 @@ class MesCommandesPage extends StatelessWidget {
                   background: Container(
                     decoration: const BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius:
-                          BorderRadius.vertical(bottom: Radius.circular(32)),
+                      borderRadius: BorderRadius.vertical(
+                        bottom: Radius.circular(32),
+                      ),
                     ),
                     padding: EdgeInsets.fromLTRB(16, topPadding + 56, 16, 20),
                     child: const Column(
@@ -71,27 +72,37 @@ class MesCommandesPage extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.15)),
+                            color: Colors.white.withValues(alpha: 0.15),
+                          ),
                         ),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white, size: 17),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Colors.white,
+                          size: 17,
+                        ),
                       ),
                     ),
                     const Spacer(),
                     if (!ctl.loading)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.15)),
+                            color: Colors.white.withValues(alpha: 0.15),
+                          ),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.shopping_bag_rounded,
-                                color: Colors.white, size: 15),
+                            const Icon(
+                              Icons.shopping_bag_rounded,
+                              color: Colors.white,
+                              size: 15,
+                            ),
                             const Gap(6),
                             Text(
                               '${ctl.commandes.length} commande${ctl.commandes.length > 1 ? 's' : ''}',
@@ -127,10 +138,13 @@ class MesCommandesPage extends StatelessWidget {
                       (_, i) => Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: GestureDetector(
-                          onTap: () => Get.to(() => MallDetailCommandePage(
-                                order: ctl.commandes[i],
-                                showActions: false,
-                              )),
+                          onTap:
+                              () => Get.to(
+                                () => MallDetailCommandePage(
+                                  order: ctl.commandes[i],
+                                  showActions: false,
+                                ),
+                              ),
                           child: _CommandeTile(order: ctl.commandes[i]),
                         ),
                       ),
@@ -184,9 +198,10 @@ class _CommandeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final fmt = NumberFormat('#,###', 'fr_FR');
     final amount = int.tryParse(order.montantTotal) ?? 0;
-    final logoUrl = order.entrepriseLogo != null
-        ? Env.fullImageUrl(order.entrepriseLogo!)
-        : null;
+    final logoUrl =
+        order.entrepriseLogo != null
+            ? Env.fullImageUrl(order.entrepriseLogo!)
+            : null;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -205,13 +220,16 @@ class _CommandeTile extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: logoUrl != null
-                ? Image.network(logoUrl,
-                    width: 46,
-                    height: 46,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _logoPlaceholder())
-                : _logoPlaceholder(),
+            child:
+                logoUrl != null
+                    ? Image.network(
+                      logoUrl,
+                      width: 46,
+                      height: 46,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _logoPlaceholder(),
+                    )
+                    : _logoPlaceholder(),
           ),
           const Gap(12),
           Expanded(
@@ -274,20 +292,25 @@ class _CommandeTile extends StatelessWidget {
   }
 
   Widget _logoPlaceholder() => Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(
-          color: const Color(0xFFB8860B).withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const Icon(Icons.storefront_rounded,
-            color: Color(0xFFB8860B), size: 22),
-      );
+    width: 46,
+    height: 46,
+    decoration: BoxDecoration(
+      color: const Color(0xFFB8860B).withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: const Icon(
+      Icons.storefront_rounded,
+      color: Color(0xFFB8860B),
+      size: 22,
+    ),
+  );
 
   String _formatDate(String raw) {
     try {
-      return DateFormat('dd/MM/yyyy HH:mm', 'fr_FR')
-          .format(DateTime.parse(raw));
+      return DateFormat(
+        'dd/MM/yyyy HH:mm',
+        'fr_FR',
+      ).format(DateTime.parse(raw));
     } catch (_) {
       return raw;
     }
@@ -305,14 +328,15 @@ class _CommandesSkeleton extends StatelessWidget {
       child: ListView.builder(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         itemCount: 6,
-        itemBuilder: (_, __) => Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          height: 80,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
+        itemBuilder:
+            (_, __) => Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              height: 80,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
       ),
     );
   }

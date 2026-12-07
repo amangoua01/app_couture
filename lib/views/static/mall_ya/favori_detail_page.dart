@@ -37,19 +37,26 @@ class FavoriDetailPage extends StatelessWidget {
                     color: Colors.black.withValues(alpha: 0.45),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white, size: 18),
+                  child: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                 ),
               ),
             ),
             flexibleSpace: FlexibleSpaceBar(
-              background: photoUrl != null
-                  ? Image.network(photoUrl, fit: BoxFit.cover)
-                  : Container(
-                      color: const Color(0xFFE8F5E9),
-                      child: const Icon(Icons.checkroom_rounded,
-                          color: Color(0xFF062A22), size: 80),
-                    ),
+              background:
+                  photoUrl != null
+                      ? Image.network(photoUrl, fit: BoxFit.cover)
+                      : Container(
+                        color: const Color(0xFFE8F5E9),
+                        child: const Icon(
+                          Icons.checkroom_rounded,
+                          color: Color(0xFF062A22),
+                          size: 80,
+                        ),
+                      ),
             ),
           ),
           SliverPadding(
@@ -73,7 +80,9 @@ class FavoriDetailPage extends StatelessWidget {
                     const Gap(12),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFC2185B).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
@@ -100,7 +109,9 @@ class FavoriDetailPage extends StatelessWidget {
                       _InfoRow(label: 'Nom', value: boutique.libelle),
                       if (boutique.situation.isNotEmpty)
                         _InfoRow(
-                            label: 'Localisation', value: boutique.situation),
+                          label: 'Localisation',
+                          value: boutique.situation,
+                        ),
                     ],
                   ),
                 const Gap(12),
@@ -120,16 +131,20 @@ class FavoriDetailPage extends StatelessWidget {
 
                 // Bouton retirer
                 GetBuilder<MesFavorisVctl>(
-                  builder: (ctl) => CButton(
-                    title: 'Retirer des favoris',
-                    color: const Color(0xFFC2185B),
-                    icon: const Icon(Icons.favorite_border_rounded,
-                        color: Colors.white, size: 18),
-                    onPressed: () async {
-                      await ctl.retirer(favori);
-                      Get.back();
-                    },
-                  ),
+                  builder:
+                      (ctl) => CButton(
+                        title: 'Retirer des favoris',
+                        color: const Color(0xFFC2185B),
+                        icon: const Icon(
+                          Icons.favorite_border_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        onPressed: () async {
+                          await ctl.retirer(favori);
+                          Get.back();
+                        },
+                      ),
                 ),
               ]),
             ),
@@ -153,8 +168,11 @@ class _InfoCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final List<Widget> children;
-  const _InfoCard(
-      {required this.icon, required this.title, required this.children});
+  const _InfoCard({
+    required this.icon,
+    required this.title,
+    required this.children,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -215,9 +233,10 @@ class _InfoRow extends StatelessWidget {
             child: Text(
               value,
               style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF062A22)),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF062A22),
+              ),
             ),
           ),
         ],

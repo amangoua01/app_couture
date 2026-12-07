@@ -17,9 +17,10 @@ class MallModelesVctl extends AuthViewController {
   int? selectedBoutiqueId;
 
   List<MallBoutiqueInfo> get boutiqueOptions {
-    final source = tabIndex == 1
-        ? nouveautes
-        : tabIndex == 2
+    final source =
+        tabIndex == 1
+            ? nouveautes
+            : tabIndex == 2
             ? promotions
             : modeles;
     final seen = <int>{};
@@ -49,9 +50,10 @@ class MallModelesVctl extends AuthViewController {
   }
 
   List<MallModeleBoutique> get filtered {
-    final source = tabIndex == 1
-        ? nouveautes
-        : tabIndex == 2
+    final source =
+        tabIndex == 1
+            ? nouveautes
+            : tabIndex == 2
             ? promotions
             : modeles;
     var list = source;
@@ -60,9 +62,11 @@ class MallModelesVctl extends AuthViewController {
     }
     if (searchQuery.isEmpty) return list;
     return list
-        .where((m) => (m.modele?.libelle ?? '')
-            .toLowerCase()
-            .contains(searchQuery.toLowerCase()))
+        .where(
+          (m) => (m.modele?.libelle ?? '').toLowerCase().contains(
+            searchQuery.toLowerCase(),
+          ),
+        )
         .toList();
   }
 

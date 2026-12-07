@@ -45,8 +45,9 @@ class MallCommandesRecuesPage extends StatelessWidget {
                   background: Container(
                     decoration: const BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius:
-                          BorderRadius.vertical(bottom: Radius.circular(32)),
+                      borderRadius: BorderRadius.vertical(
+                        bottom: Radius.circular(32),
+                      ),
                     ),
                     padding: EdgeInsets.fromLTRB(16, topPadding + 56, 16, 20),
                     child: Column(
@@ -86,26 +87,36 @@ class MallCommandesRecuesPage extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.15)),
+                            color: Colors.white.withValues(alpha: 0.15),
+                          ),
                         ),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white, size: 17),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Colors.white,
+                          size: 17,
+                        ),
                       ),
                     ),
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 12),
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.15)),
+                          color: Colors.white.withValues(alpha: 0.15),
+                        ),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.move_to_inbox_rounded,
-                              color: Colors.white, size: 16),
+                          const Icon(
+                            Icons.move_to_inbox_rounded,
+                            color: Colors.white,
+                            size: 16,
+                          ),
                           const Gap(6),
                           Text(
                             '${ctl.commandes.length} commande${ctl.commandes.length > 1 ? 's' : ''}',
@@ -139,79 +150,90 @@ class MallCommandesRecuesPage extends StatelessWidget {
                     ],
                   ),
                   child: Row(
-                    children: MallCommandesRecuesVctl.statuts.map((s) {
-                      final (value, label) = s;
-                      final isSelected = ctl.selectedStatut == value;
-                      final color = _statutColor(value);
-                      return Expanded(
-                        child: GestureDetector(
-                          onTap: () => ctl.setFiltre(value),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            curve: Curves.easeInOut,
-                            padding: const EdgeInsets.symmetric(vertical: 11),
-                            decoration: BoxDecoration(
-                              color: isSelected ? color : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                AnimatedDefaultTextStyle(
-                                  duration: const Duration(milliseconds: 220),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                    color: isSelected
-                                        ? Colors.white
-                                        : Colors.grey.shade500,
-                                  ),
-                                  child:
-                                      Text(label, textAlign: TextAlign.center),
+                    children:
+                        MallCommandesRecuesVctl.statuts.map((s) {
+                          final (value, label) = s;
+                          final isSelected = ctl.selectedStatut == value;
+                          final color = _statutColor(value);
+                          return Expanded(
+                            child: GestureDetector(
+                              onTap: () => ctl.setFiltre(value),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeInOut,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
                                 ),
-                              ],
+                                decoration: BoxDecoration(
+                                  color:
+                                      isSelected ? color : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AnimatedDefaultTextStyle(
+                                      duration: const Duration(
+                                        milliseconds: 220,
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color:
+                                            isSelected
+                                                ? Colors.white
+                                                : Colors.grey.shade500,
+                                      ),
+                                      child: Text(
+                                        label,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
+                          );
+                        }).toList(),
                   ),
                 ),
               ),
               ctl.commandes.isEmpty
                   ? const SliverFillRemaining(
-                      child: Center(
-                        child: Text(
-                          'Aucune commande reçue',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      ),
-                    )
-                  : SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) => _CommandeTile(
-                            order: ctl.commandes[index],
-                            onTap: () {
-                              final order = ctl.commandes[index];
-                              Get.to(() => MallDetailCommandePage(
-                                    order: order,
-                                    onValider: () {
-                                      Get.back();
-                                      ctl.validerCommande(order.id);
-                                    },
-                                    onInvalider: () {
-                                      Get.back();
-                                      ctl.invaliderCommande(order.id);
-                                    },
-                                  ));
-                            },
-                          ),
-                          childCount: ctl.commandes.length,
-                        ),
+                    child: Center(
+                      child: Text(
+                        'Aucune commande reçue',
+                        style: TextStyle(color: Colors.grey),
                       ),
                     ),
+                  )
+                  : SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) => _CommandeTile(
+                          order: ctl.commandes[index],
+                          onTap: () {
+                            final order = ctl.commandes[index];
+                            Get.to(
+                              () => MallDetailCommandePage(
+                                order: order,
+                                onValider: () {
+                                  Get.back();
+                                  ctl.validerCommande(order.id);
+                                },
+                                onInvalider: () {
+                                  Get.back();
+                                  ctl.invaliderCommande(order.id);
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                        childCount: ctl.commandes.length,
+                      ),
+                    ),
+                  ),
             ],
           ),
         );
@@ -293,8 +315,11 @@ class _CommandeTile extends StatelessWidget {
                 color: _statusColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(Icons.shopping_bag_rounded,
-                  color: _statusColor, size: 22),
+              child: Icon(
+                Icons.shopping_bag_rounded,
+                color: _statusColor,
+                size: 22,
+              ),
             ),
             const Gap(12),
             Expanded(
@@ -335,8 +360,10 @@ class _CommandeTile extends StatelessWidget {
                 ),
                 const Gap(6),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: _statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),

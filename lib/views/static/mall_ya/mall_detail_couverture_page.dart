@@ -63,13 +63,14 @@ class MallDetailCouverturePage extends StatelessWidget {
             backgroundColor: const Color(0xFF062A22),
             flexibleSpace: FlexibleSpaceBar(
               collapseMode: CollapseMode.parallax,
-              background: imageUrl != null
-                  ? Image.network(
-                      imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _photoPlaceholder(),
-                    )
-                  : _photoPlaceholder(),
+              background:
+                  imageUrl != null
+                      ? Image.network(
+                        imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => _photoPlaceholder(),
+                      )
+                      : _photoPlaceholder(),
             ),
             leading: Padding(
               padding: const EdgeInsets.all(8),
@@ -82,8 +83,11 @@ class MallDetailCouverturePage extends StatelessWidget {
                     color: Colors.black.withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white, size: 17),
+                  child: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: Colors.white,
+                    size: 17,
+                  ),
                 ),
               ),
             ),
@@ -114,7 +118,9 @@ class MallDetailCouverturePage extends StatelessWidget {
                             slide.badgeText!.isNotEmpty) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFE65100),
                               borderRadius: BorderRadius.circular(8),
@@ -122,9 +128,10 @@ class MallDetailCouverturePage extends StatelessWidget {
                             child: Text(
                               slide.badgeText!,
                               style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700),
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           const Gap(10),
@@ -203,12 +210,11 @@ class MallDetailCouverturePage extends StatelessWidget {
   }
 
   Widget _photoPlaceholder() => Container(
-        color: const Color(0xFFFBE9E7),
-        child: const Center(
-          child:
-              Icon(Icons.panorama_rounded, color: Color(0xFFE65100), size: 80),
-        ),
-      );
+    color: const Color(0xFFFBE9E7),
+    child: const Center(
+      child: Icon(Icons.panorama_rounded, color: Color(0xFFE65100), size: 80),
+    ),
+  );
 }
 
 // ── Info row ──────────────────────────────────────────────────────────────────
@@ -242,8 +248,10 @@ class _InfoRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label,
-                  style: const TextStyle(fontSize: 10, color: Colors.grey)),
+              Text(
+                label,
+                style: const TextStyle(fontSize: 10, color: Colors.grey),
+              ),
               Text(
                 value,
                 style: const TextStyle(
@@ -320,118 +328,128 @@ class _SlideFormSheet extends StatelessWidget {
       initialChildSize: 0.75,
       minChildSize: 0.5,
       maxChildSize: 0.95,
-      builder: (_, scrollCtrl) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: ListView(
-          controller: scrollCtrl,
-          padding: EdgeInsets.fromLTRB(
-              20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 32),
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+      builder:
+          (_, scrollCtrl) => Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
-            const Gap(16),
-            Row(
+            child: ListView(
+              controller: scrollCtrl,
+              padding: EdgeInsets.fromLTRB(
+                20,
+                16,
+                20,
+                MediaQuery.of(context).viewInsets.bottom + 32,
+              ),
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE65100).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
-                  child: const Icon(Icons.edit_rounded,
-                      color: Color(0xFFE65100), size: 18),
                 ),
-                const Gap(10),
-                const Text(
-                  'Modifier le slide',
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF062A22)),
-                ),
-              ],
-            ),
-            const Gap(20),
-            CTextFormField(
-              externalLabel: 'Titre',
-              require: true,
-              controller: ctl.titleCtl,
-              textCapitalization: TextCapitalization.sentences,
-            ),
-            CTextFormField(
-              externalLabel: 'Sous-titre',
-              controller: ctl.subtitleCtl,
-              textCapitalization: TextCapitalization.sentences,
-            ),
-            CTextFormField(
-              externalLabel: 'Description',
-              controller: ctl.descriptionCtl,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-            ),
-            CTextFormField(
-              externalLabel: 'Badge (ex : Premium)',
-              controller: ctl.badgeCtl,
-              textCapitalization: TextCapitalization.words,
-            ),
-            CTextFormField(
-              externalLabel: 'Prix (optionnel)',
-              controller: ctl.priceCtl,
-              keyboardType: TextInputType.number,
-            ),
-            const Gap(4),
-            SizedBox(
-              height: 160,
-              child: GetBuilder<MallCouverturesVctl>(
-                builder: (c) => CImagePickerField(
-                  label: 'Image de couverture',
-                  path: c.imageFile?.path ?? c.existingImageUrl,
-                  onChanged: c.setImage,
-                  onDelete: c.removeImage,
-                ),
-              ),
-            ),
-            const Gap(24),
-            GestureDetector(
-              onTap: () => ctl.updateSlide(slideId),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE65100),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                const Gap(16),
+                Row(
                   children: [
-                    Icon(Icons.save_rounded, color: Colors.white, size: 18),
-                    Gap(8),
-                    Text(
-                      'Enregistrer',
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE65100).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.edit_rounded,
+                        color: Color(0xFFE65100),
+                        size: 18,
+                      ),
+                    ),
+                    const Gap(10),
+                    const Text(
+                      'Modifier le slide',
                       style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF062A22),
                       ),
                     ),
                   ],
                 ),
-              ),
+                const Gap(20),
+                CTextFormField(
+                  externalLabel: 'Titre',
+                  require: true,
+                  controller: ctl.titleCtl,
+                  textCapitalization: TextCapitalization.sentences,
+                ),
+                CTextFormField(
+                  externalLabel: 'Sous-titre',
+                  controller: ctl.subtitleCtl,
+                  textCapitalization: TextCapitalization.sentences,
+                ),
+                CTextFormField(
+                  externalLabel: 'Description',
+                  controller: ctl.descriptionCtl,
+                  maxLines: 3,
+                  textCapitalization: TextCapitalization.sentences,
+                ),
+                CTextFormField(
+                  externalLabel: 'Badge (ex : Premium)',
+                  controller: ctl.badgeCtl,
+                  textCapitalization: TextCapitalization.words,
+                ),
+                CTextFormField(
+                  externalLabel: 'Prix (optionnel)',
+                  controller: ctl.priceCtl,
+                  keyboardType: TextInputType.number,
+                ),
+                const Gap(4),
+                SizedBox(
+                  height: 160,
+                  child: GetBuilder<MallCouverturesVctl>(
+                    builder:
+                        (c) => CImagePickerField(
+                          label: 'Image de couverture',
+                          path: c.imageFile?.path ?? c.existingImageUrl,
+                          onChanged: c.setImage,
+                          onDelete: c.removeImage,
+                        ),
+                  ),
+                ),
+                const Gap(24),
+                GestureDetector(
+                  onTap: () => ctl.updateSlide(slideId),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE65100),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.save_rounded, color: Colors.white, size: 18),
+                        Gap(8),
+                        Text(
+                          'Enregistrer',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 }

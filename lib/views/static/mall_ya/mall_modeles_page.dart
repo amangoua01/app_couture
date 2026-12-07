@@ -27,7 +27,7 @@ class MallModelesPage extends StatelessWidget {
             builder:
                 (_, scrollCtrl) => Container(
                   decoration: const BoxDecoration(
-                    color: Color(0xFFF5F7FA),
+                    color: AppColors.scaffoldBg,
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(24),
                     ),
@@ -50,7 +50,7 @@ class MallModelesPage extends StatelessWidget {
                           children: [
                             Icon(
                               Icons.archive_rounded,
-                              color: Colors.orange,
+                              color: AppColors.secondary,
                               size: 20,
                             ),
                             SizedBox(width: 8),
@@ -59,7 +59,7 @@ class MallModelesPage extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF062A22),
+                                color: AppColors.primaryDark,
                               ),
                             ),
                           ],
@@ -70,7 +70,10 @@ class MallModelesPage extends StatelessWidget {
                         padding: EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           'Appuyez sur un modèle pour le réactiver',
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textMuted,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -97,7 +100,7 @@ class MallModelesPage extends StatelessWidget {
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
-                                      color: Colors.orange.withValues(
+                                      color: AppColors.secondary.withValues(
                                         alpha: 0.3,
                                       ),
                                     ),
@@ -139,7 +142,7 @@ class MallModelesPage extends StatelessWidget {
                                               style: const TextStyle(
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 13,
-                                                color: Color(0xFF062A22),
+                                                color: AppColors.primaryDark,
                                               ),
                                             ),
                                             const Gap(2),
@@ -148,7 +151,7 @@ class MallModelesPage extends StatelessWidget {
                                               style: const TextStyle(
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w700,
-                                                color: Color(0xFFC2185B),
+                                                color: AppColors.secondary,
                                               ),
                                             ),
                                           ],
@@ -160,7 +163,7 @@ class MallModelesPage extends StatelessWidget {
                                           vertical: 6,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.orange.withValues(
+                                          color: AppColors.secondary.withValues(
                                             alpha: 0.12,
                                           ),
                                           borderRadius: BorderRadius.circular(
@@ -171,14 +174,14 @@ class MallModelesPage extends StatelessWidget {
                                           children: [
                                             Icon(
                                               Icons.restore_rounded,
-                                              color: Colors.orange,
+                                              color: AppColors.secondary,
                                               size: 14,
                                             ),
                                             SizedBox(width: 4),
                                             Text(
                                               'Réactiver',
                                               style: TextStyle(
-                                                color: Colors.orange,
+                                                color: AppColors.secondary,
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w700,
                                               ),
@@ -204,8 +207,12 @@ class MallModelesPage extends StatelessWidget {
   Widget _archivePlaceholder() => Container(
     width: 56,
     height: 56,
-    color: const Color(0xFFFFF3E0),
-    child: const Icon(Icons.checkroom_rounded, color: Colors.orange, size: 24),
+    color: AppColors.scaffoldBg,
+    child: const Icon(
+      Icons.checkroom_rounded,
+      color: AppColors.secondary,
+      size: 24,
+    ),
   );
 
   @override
@@ -217,7 +224,7 @@ class MallModelesPage extends StatelessWidget {
       builder: (ctl) {
         final items = ctl.filtered;
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F7FA),
+          backgroundColor: AppColors.scaffoldBg,
           body: SwipeTabs<int>(
             values: const [0, 1, 2],
             selection: ctl.tabIndex,
@@ -228,7 +235,7 @@ class MallModelesPage extends StatelessWidget {
                 SliverAppBar(
                   pinned: true,
                   expandedHeight: 180,
-                  backgroundColor: const Color(0xFF062A22),
+                  backgroundColor: AppColors.primaryDark,
                   automaticallyImplyLeading: false,
                   flexibleSpace: FlexibleSpaceBar(
                     background: Container(
@@ -327,10 +334,12 @@ class MallModelesPage extends StatelessWidget {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: Colors.orange.withValues(alpha: 0.2),
+                              color: AppColors.secondary.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: Colors.orange.withValues(alpha: 0.4),
+                                color: AppColors.secondary.withValues(
+                                  alpha: 0.4,
+                                ),
                               ),
                             ),
                             child: Stack(
@@ -338,7 +347,7 @@ class MallModelesPage extends StatelessWidget {
                               children: [
                                 const Icon(
                                   Icons.archive_rounded,
-                                  color: Colors.orange,
+                                  color: AppColors.secondary,
                                   size: 20,
                                 ),
                                 Positioned(
@@ -348,7 +357,7 @@ class MallModelesPage extends StatelessWidget {
                                     width: 14,
                                     height: 14,
                                     decoration: const BoxDecoration(
-                                      color: Colors.orange,
+                                      color: AppColors.secondary,
                                       shape: BoxShape.circle,
                                     ),
                                     child: Center(
@@ -428,11 +437,11 @@ class MallModelesPage extends StatelessWidget {
                                 hintText: 'Rechercher...',
                                 hintStyle: const TextStyle(
                                   fontSize: 13,
-                                  color: Colors.grey,
+                                  color: AppColors.textMuted,
                                 ),
                                 prefixIcon: const Icon(
                                   Icons.search_rounded,
-                                  color: Colors.grey,
+                                  color: AppColors.textMuted,
                                   size: 20,
                                 ),
                                 suffixIcon:
@@ -441,7 +450,7 @@ class MallModelesPage extends StatelessWidget {
                                           icon: const Icon(
                                             Icons.close_rounded,
                                             size: 18,
-                                            color: Colors.grey,
+                                            color: AppColors.textMuted,
                                           ),
                                           onPressed: () => ctl.setSearch(''),
                                         )
@@ -506,7 +515,7 @@ class MallModelesPage extends StatelessWidget {
                                     color:
                                         ctl.selectedBoutiqueId != null
                                             ? AppColors.primary
-                                            : Colors.grey,
+                                            : AppColors.textMuted,
                                   ),
                                   const Gap(4),
                                   Icon(
@@ -515,7 +524,7 @@ class MallModelesPage extends StatelessWidget {
                                     color:
                                         ctl.selectedBoutiqueId != null
                                             ? AppColors.primary
-                                            : Colors.grey,
+                                            : AppColors.textMuted,
                                   ),
                                 ],
                               ),
@@ -533,7 +542,7 @@ class MallModelesPage extends StatelessWidget {
                       child: Center(
                         child: Text(
                           'Aucun modèle trouvé.',
-                          style: TextStyle(color: Colors.grey),
+                          style: TextStyle(color: AppColors.textMuted),
                         ),
                       ),
                     )
@@ -567,7 +576,7 @@ class MallModelesPage extends StatelessWidget {
               _FabAction(
                 icon: Icons.auto_awesome,
                 label: 'Nouveauté',
-                color: const Color(0xFF1565C0),
+                color: AppColors.primary,
                 onTap:
                     ctl.modeles.isEmpty
                         ? null
@@ -582,7 +591,7 @@ class MallModelesPage extends StatelessWidget {
               _FabAction(
                 icon: Icons.local_offer_rounded,
                 label: 'Promotion',
-                color: const Color(0xFFC2185B),
+                color: AppColors.secondary,
                 onTap:
                     ctl.modeles.isEmpty
                         ? null
@@ -633,7 +642,7 @@ class _TabBtn extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: selected ? const Color(0xFF062A22) : Colors.white70,
+              color: selected ? AppColors.primaryDark : Colors.white70,
             ),
           ),
         ),
@@ -691,19 +700,25 @@ class _ModeleTile extends StatelessWidget {
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
-                    color: Color(0xFF062A22),
+                    color: AppColors.primaryDark,
                   ),
                 ),
                 if (item.boutique != null) ...[
                   const Gap(2),
                   Text(
                     item.boutique!.libelle,
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                   if (item.boutique!.situation.isNotEmpty)
                     Text(
                       item.boutique!.situation,
-                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textMuted,
+                      ),
                     ),
                 ],
                 const Gap(4),
@@ -714,25 +729,22 @@ class _ModeleTile extends StatelessWidget {
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 13,
-                        color: Color(0xFFC2185B),
+                        color: AppColors.secondary,
                       ),
                     ),
                     const Gap(6),
                     if (item.isNouveaute)
-                      const _Badge(label: 'Nouveau', color: Color(0xFF1565C0)),
+                      const _Badge(label: 'Nouveau', color: AppColors.primary),
                     if (item.isPromotion)
-                      const _Badge(label: 'Promo', color: Color(0xFFC2185B)),
+                      const _Badge(label: 'Promo', color: AppColors.secondary),
                     if (item.isSurMesure == true)
-                      const _Badge(
-                        label: 'Sur mesure',
-                        color: Color(0xFF6A1B9A),
-                      ),
+                      const _Badge(label: 'Sur mesure', color: AppColors.green),
                   ],
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: Colors.grey),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
         ],
       ),
     );
@@ -741,10 +753,10 @@ class _ModeleTile extends StatelessWidget {
   Widget _placeholder() => Container(
     width: 64,
     height: 64,
-    color: const Color(0xFFE8F5E9),
+    color: AppColors.scaffoldBg,
     child: const Icon(
       Icons.checkroom_rounded,
-      color: Color(0xFF062A22),
+      color: AppColors.primaryDark,
       size: 28,
     ),
   );

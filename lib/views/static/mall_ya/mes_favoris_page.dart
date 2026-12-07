@@ -28,11 +28,16 @@ class MesFavorisPage extends StatelessWidget {
                   background: Container(
                     decoration: const BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius:
-                          BorderRadius.vertical(bottom: Radius.circular(32)),
+                      borderRadius: BorderRadius.vertical(
+                        bottom: Radius.circular(32),
+                      ),
                     ),
                     padding: EdgeInsets.fromLTRB(
-                        16, MediaQuery.of(context).padding.top + 56, 16, 20),
+                      16,
+                      MediaQuery.of(context).padding.top + 56,
+                      16,
+                      20,
+                    ),
                     child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -50,10 +55,7 @@ class MesFavorisPage extends StatelessWidget {
                         Gap(6),
                         Text(
                           'Vos modèles préférés en un coup d\'œil',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white54,
-                          ),
+                          style: TextStyle(fontSize: 13, color: Colors.white54),
                         ),
                       ],
                     ),
@@ -70,26 +72,36 @@ class MesFavorisPage extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.15)),
+                            color: Colors.white.withValues(alpha: 0.15),
+                          ),
                         ),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white, size: 17),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Colors.white,
+                          size: 17,
+                        ),
                       ),
                     ),
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 12),
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.15)),
+                          color: Colors.white.withValues(alpha: 0.15),
+                        ),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.favorite_rounded,
-                              color: Colors.white, size: 16),
+                          const Icon(
+                            Icons.favorite_rounded,
+                            color: Colors.white,
+                            size: 16,
+                          ),
                           const Gap(6),
                           Text(
                             '${ctl.favoris.length} favori${ctl.favoris.length > 1 ? 's' : ''}',
@@ -109,29 +121,32 @@ class MesFavorisPage extends StatelessWidget {
               ),
               ctl.favoris.isEmpty
                   ? const SliverFillRemaining(
-                      child: Center(
-                        child: Text(
-                          'Aucun favori enregistré.',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      ),
-                    )
-                  : SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (_, i) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: _FavoriTile(
-                              item: ctl.favoris[i],
-                              onTap: () => Get.to(() =>
-                                  FavoriDetailPage(favori: ctl.favoris[i])),
-                            ),
-                          ),
-                          childCount: ctl.favoris.length,
-                        ),
+                    child: Center(
+                      child: Text(
+                        'Aucun favori enregistré.',
+                        style: TextStyle(color: Colors.grey),
                       ),
                     ),
+                  )
+                  : SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (_, i) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _FavoriTile(
+                            item: ctl.favoris[i],
+                            onTap:
+                                () => Get.to(
+                                  () =>
+                                      FavoriDetailPage(favori: ctl.favoris[i]),
+                                ),
+                          ),
+                        ),
+                        childCount: ctl.favoris.length,
+                      ),
+                    ),
+                  ),
             ],
           ),
         );
@@ -171,16 +186,24 @@ class _FavoriTile extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: photoUrl != null
-                  ? Image.network(photoUrl,
-                      width: 64, height: 64, fit: BoxFit.cover)
-                  : Container(
-                      width: 64,
-                      height: 64,
-                      color: const Color(0xFFE8F5E9),
-                      child: const Icon(Icons.checkroom_rounded,
-                          color: Color(0xFF062A22), size: 28),
-                    ),
+              child:
+                  photoUrl != null
+                      ? Image.network(
+                        photoUrl,
+                        width: 64,
+                        height: 64,
+                        fit: BoxFit.cover,
+                      )
+                      : Container(
+                        width: 64,
+                        height: 64,
+                        color: const Color(0xFFE8F5E9),
+                        child: const Icon(
+                          Icons.checkroom_rounded,
+                          color: Color(0xFF062A22),
+                          size: 28,
+                        ),
+                      ),
             ),
             const Gap(12),
             Expanded(
@@ -204,8 +227,10 @@ class _FavoriTile extends StatelessWidget {
                     if (mb.boutique!.situation.isNotEmpty)
                       Text(
                         mb.boutique!.situation,
-                        style:
-                            const TextStyle(fontSize: 11, color: Colors.grey),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey,
+                        ),
                       ),
                   ],
                   const Gap(4),
@@ -220,8 +245,11 @@ class _FavoriTile extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded,
-                color: Colors.grey, size: 20),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: Colors.grey,
+              size: 20,
+            ),
           ],
         ),
       ),

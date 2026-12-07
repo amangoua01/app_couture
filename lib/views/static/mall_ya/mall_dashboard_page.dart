@@ -30,8 +30,9 @@ class MallDashboardPage extends StatelessWidget {
                   background: Container(
                     decoration: const BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius:
-                          BorderRadius.vertical(bottom: Radius.circular(32)),
+                      borderRadius: BorderRadius.vertical(
+                        bottom: Radius.circular(32),
+                      ),
                     ),
                     padding: EdgeInsets.fromLTRB(16, topPadding + 56, 16, 20),
                     child: Column(
@@ -71,26 +72,36 @@ class MallDashboardPage extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.15)),
+                            color: Colors.white.withValues(alpha: 0.15),
+                          ),
                         ),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white, size: 17),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: Colors.white,
+                          size: 17,
+                        ),
                       ),
                     ),
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 12),
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.15)),
+                          color: Colors.white.withValues(alpha: 0.15),
+                        ),
                       ),
                       child: const Row(
                         children: [
-                          Icon(Icons.space_dashboard_rounded,
-                              color: Colors.white, size: 16),
+                          Icon(
+                            Icons.space_dashboard_rounded,
+                            color: Colors.white,
+                            size: 16,
+                          ),
                           Gap(6),
                           Text(
                             'Dashboard',
@@ -185,11 +196,15 @@ class MallDashboardPage extends StatelessWidget {
                         ),
                       )
                     else
-                      ...ctl.stats.recentOrders.map((order) => _OrderTile(
-                            order: order,
-                            onTap: () => Get.to(
-                                () => MallDetailCommandePage(order: order)),
-                          )),
+                      ...ctl.stats.recentOrders.map(
+                        (order) => _OrderTile(
+                          order: order,
+                          onTap:
+                              () => Get.to(
+                                () => MallDetailCommandePage(order: order),
+                              ),
+                        ),
+                      ),
                   ]),
                 ),
               ),
@@ -250,10 +265,7 @@ class _StatCard extends StatelessWidget {
             ),
           ),
           const Gap(2),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 10, color: Colors.grey),
-          ),
+          Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
         ],
       ),
     );
@@ -320,8 +332,11 @@ class _OrderTile extends StatelessWidget {
                 color: const Color(0xFF062A22).withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.shopping_bag_rounded,
-                  color: Color(0xFF062A22), size: 20),
+              child: const Icon(
+                Icons.shopping_bag_rounded,
+                color: Color(0xFF062A22),
+                size: 20,
+              ),
             ),
             const Gap(12),
             Expanded(
@@ -357,8 +372,10 @@ class _OrderTile extends StatelessWidget {
                 ),
                 const Gap(4),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: _statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
