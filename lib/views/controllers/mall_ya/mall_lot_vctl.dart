@@ -11,6 +11,7 @@ enum LotMode { nouveaute, promotion }
 
 /// Une ligne d'un lot (identique à la ligne du formulaire web).
 class LigneLot {
+  int? boutiqueId;
   MallModeleBoutique? modele;
   File? image;
   final TextEditingController qteCtrl = TextEditingController(text: '1');
@@ -35,10 +36,36 @@ class MallLotVctl extends AuthViewController {
 
   bool get isPromo => mode == LotMode.promotion;
 
-  List<LigneLot> lignes = [LigneLot()];
+  late final List<LigneLot> lignes = [LigneLot()..boutiqueId = _boutiqueUnique];
+
+  /// Boutiques distinctes présentes dans les modèles, triées par nom.
+  late final List<MallBoutiqueInfo> boutiques = () {
+    final map = <int, MallBoutiqueInfo>{};
+    for (final m in modeles) {
+      if (m.boutique != null) map[m.boutique!.id] = m.boutique!;
+    }
+    return map.values.toList()..sort((a, b) => a.libelle.compareTo(b.libelle));
+  }();
+
+  int? get _boutiqueUnique => boutiques.length == 1 ? boutiques.first.id : null;
+
+  List<MallModeleBoutique> modelesDe(int? boutiqueId) =>
+      boutiqueId == null
+          ? const []
+          : modeles.where((m) => m.boutique?.id == boutiqueId).toList();
+
+  void setBoutique(int index, int? id) {
+    final l = lignes[index];
+    if (l.boutiqueId != id) {
+      l.boutiqueId = id;
+      l.modele = null;
+    }
+    update();
+  }
 
   void addLigne() {
-    lignes.add(LigneLot());
+    // La nouvelle ligne reprend la boutique de la précédente.
+    lignes.add(LigneLot()..boutiqueId = lignes.last.boutiqueId);
     update();
   }
 

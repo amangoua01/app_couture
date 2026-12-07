@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 
 /// Écran unique de création d'un lot (nouveautés ou promotions), calqué sur
 /// le dialogue web « PromotionBatchDialog » : mêmes champs, même ordre.
@@ -221,10 +222,20 @@ class _LigneCard extends StatelessWidget {
             ],
           ),
           const Gap(14),
+          const _Label('Boutique *'),
+          const Gap(6),
+          _BoutiquePicker(
+            boutiques: ctl.boutiques,
+            countOf: (id) => ctl.modelesDe(id).length,
+            selectedId: ligne.boutiqueId,
+            onChanged: (id) => ctl.setBoutique(index, id),
+          ),
+          const Gap(12),
           const _Label('Modèle boutique *'),
           const Gap(6),
           _ModelePicker(
-            modeles: ctl.modeles,
+            modeles: ctl.modelesDe(ligne.boutiqueId),
+            enabled: ligne.boutiqueId != null,
             selected: ligne.modele,
             onChanged: (m) => ctl.setModele(index, m),
           ),
@@ -414,23 +425,16 @@ class _PhotoHint extends StatelessWidget {
 class _ModelePicker extends StatelessWidget {
   final List<MallModeleBoutique> modeles;
   final MallModeleBoutique? selected;
+  final bool enabled;
   final void Function(MallModeleBoutique?) onChanged;
   const _ModelePicker({
     required this.modeles,
+    required this.enabled,
     required this.selected,
     required this.onChanged,
   });
 
   Future<void> _open(BuildContext context) async {
-    final groups = <String, List<MallModeleBoutique>>{};
-    for (final m in modeles) {
-      final k =
-          m.boutique?.libelle.trim().isNotEmpty == true
-              ? m.boutique!.libelle.trim()
-              : 'Autres boutiques';
-      groups.putIfAbsent(k, () => []).add(m);
-    }
-    final keys = groups.keys.toList()..sort();
     final res = await showModalBottomSheet<MallModeleBoutique>(
       context: context,
       isScrollControlled: true,
@@ -438,76 +442,7 @@ class _ModelePicker extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder:
-          (_) => DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.7,
-            maxChildSize: 0.92,
-            builder:
-                (_, sc) => ListView(
-                  controller: sc,
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  children: [
-                    const Text(
-                      'Choisir un modèle',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                    for (final k in keys) ...[
-                      Padding(
-                        padding: const EdgeInsets.only(top: 16, bottom: 6),
-                        child: Text(
-                          k.toUpperCase(),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.secondary,
-                            letterSpacing: 0.6,
-                          ),
-                        ),
-                      ),
-                      for (final m in groups[k]!)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: SizedBox(
-                              width: 44,
-                              height: 44,
-                              child:
-                                  m.modele?.photo?.fullUrl != null
-                                      ? Image.network(
-                                        m.modele!.photo!.fullUrl!,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (_, __, ___) => const _Thumb(),
-                                      )
-                                      : const _Thumb(),
-                            ),
-                          ),
-                          title: Text(
-                            m.modele?.libelle ?? 'Modèle #${m.id}',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          trailing:
-                              selected?.id == m.id
-                                  ? const Icon(
-                                    Icons.check_circle_rounded,
-                                    color: AppColors.primary,
-                                  )
-                                  : null,
-                          onTap: () => Navigator.pop(context, m),
-                        ),
-                    ],
-                  ],
-                ),
-          ),
+      builder: (_) => _ModeleSearchSheet(modeles: modeles, selected: selected),
     );
     if (res != null) onChanged(res);
   }
@@ -515,7 +450,7 @@ class _ModelePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => _open(context),
+      onTap: enabled ? () => _open(context) : null,
       child: Container(
         height: 46,
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -525,8 +460,10 @@ class _ModelePicker extends StatelessWidget {
             Expanded(
               child: Text(
                 selected == null
-                    ? 'Sélectionner un modèle...'
-                    : (selected!.modele?.libelle ?? '—'),
+                    ? (enabled
+                        ? 'Sélectionner un modèle...'
+                        : 'Choisissez d\'abord une boutique')
+                    : '${selected!.modele?.libelle ?? '—'}${selected!.taille != null ? '  ·  Taille ${selected!.taille}' : ''}${selected!.quantite != null ? '  ·  Stock ${selected!.quantite}' : ''}',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13,
@@ -534,6 +471,344 @@ class _ModelePicker extends StatelessWidget {
                       selected == null
                           ? AppColors.textMuted
                           : AppColors.textDark,
+                ),
+              ),
+            ),
+            const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: AppColors.textMuted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Feuille de sélection avec recherche (type select2) : filtre par nom de
+/// modèle ou de boutique, affiche la boutique et la quantité en stock.
+class _ModeleSearchSheet extends StatefulWidget {
+  final List<MallModeleBoutique> modeles;
+  final MallModeleBoutique? selected;
+  const _ModeleSearchSheet({required this.modeles, required this.selected});
+
+  @override
+  State<_ModeleSearchSheet> createState() => _ModeleSearchSheetState();
+}
+
+class _ModeleSearchSheetState extends State<_ModeleSearchSheet> {
+  String _q = '';
+
+  String _boutique(MallModeleBoutique m) =>
+      m.boutique?.libelle.trim().isNotEmpty == true
+          ? m.boutique!.libelle.trim()
+          : 'Autres boutiques';
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _q.trim().toLowerCase();
+    final groups = <String, List<MallModeleBoutique>>{};
+    for (final m in widget.modeles) {
+      final nom = (m.modele?.libelle ?? '').toLowerCase();
+      final b = _boutique(m);
+      if (q.isNotEmpty && !nom.contains(q) && !b.toLowerCase().contains(q)) {
+        continue;
+      }
+      groups.putIfAbsent(b, () => []).add(m);
+    }
+    final keys = groups.keys.toList()..sort();
+    final fmt = NumberFormat('#,###', 'fr_FR');
+
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.8,
+        maxChildSize: 0.95,
+        builder:
+            (_, sc) => Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Choisir un modèle',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                      const Gap(10),
+                      Container(
+                        decoration: _fieldDecoration(),
+                        child: TextField(
+                          autofocus: false,
+                          onChanged: (v) => setState(() => _q = v),
+                          decoration: const InputDecoration(
+                            hintText: 'Rechercher un modèle ou une boutique...',
+                            hintStyle: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textMuted,
+                            ),
+                            prefixIcon: Icon(
+                              Icons.search_rounded,
+                              color: AppColors.textMuted,
+                              size: 20,
+                            ),
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(vertical: 12),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child:
+                      keys.isEmpty
+                          ? const Center(
+                            child: Text(
+                              'Aucun résultat',
+                              style: TextStyle(color: AppColors.textMuted),
+                            ),
+                          )
+                          : ListView(
+                            controller: sc,
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                            children: [
+                              for (final k in keys) ...[
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: 14,
+                                    bottom: 6,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.storefront_rounded,
+                                        size: 14,
+                                        color: AppColors.secondary,
+                                      ),
+                                      const Gap(6),
+                                      Expanded(
+                                        child: Text(
+                                          '${k.toUpperCase()} (${groups[k]!.length})',
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.secondary,
+                                            letterSpacing: 0.6,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                for (final m in groups[k]!)
+                                  _row(context, m, fmt),
+                              ],
+                            ],
+                          ),
+                ),
+              ],
+            ),
+      ),
+    );
+  }
+
+  Widget _row(BuildContext context, MallModeleBoutique m, NumberFormat fmt) {
+    final prix = double.tryParse(m.prix) ?? 0;
+    final stock = m.quantite;
+    final sel = widget.selected?.id == m.id;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: SizedBox(
+          width: 46,
+          height: 46,
+          child:
+              m.modele?.photo?.fullUrl != null
+                  ? Image.network(
+                    m.modele!.photo!.fullUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const _Thumb(),
+                  )
+                  : const _Thumb(),
+        ),
+      ),
+      title: Text(
+        m.modele?.libelle ?? 'Modèle #${m.id}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+      ),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 3),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              '${fmt.format(prix)} FCFA',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+            if (m.taille != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: AppColors.secondary.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  'Taille ${m.taille}',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+              ),
+            if (stock != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: (stock > 0 ? AppColors.primary : AppColors.danger)
+                      .withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  stock > 0 ? 'Stock : $stock' : 'Rupture',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: stock > 0 ? AppColors.primary : AppColors.danger,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+      trailing:
+          sel
+              ? const Icon(Icons.check_circle_rounded, color: AppColors.primary)
+              : null,
+      onTap: () => Navigator.pop(context, m),
+    );
+  }
+}
+
+/// Choix de la boutique : les modèles de la ligne sont ensuite limités à celle-ci.
+class _BoutiquePicker extends StatelessWidget {
+  final List<MallBoutiqueInfo> boutiques;
+  final int Function(int id) countOf;
+  final int? selectedId;
+  final void Function(int?) onChanged;
+  const _BoutiquePicker({
+    required this.boutiques,
+    required this.countOf,
+    required this.selectedId,
+    required this.onChanged,
+  });
+
+  Future<void> _open(BuildContext context) async {
+    final res = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder:
+          (_) => SafeArea(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              children: [
+                const Text(
+                  'Choisir une boutique',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                const Gap(8),
+                for (final b in boutiques)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const CircleAvatar(
+                      backgroundColor: AppColors.scaffoldBg,
+                      child: Icon(
+                        Icons.storefront_rounded,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
+                    ),
+                    title: Text(
+                      b.libelle,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${countOf(b.id)} modèle${countOf(b.id) > 1 ? 's' : ''}'
+                      '${b.situation.isNotEmpty ? ' · ${b.situation}' : ''}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    trailing:
+                        selectedId == b.id
+                            ? const Icon(
+                              Icons.check_circle_rounded,
+                              color: AppColors.primary,
+                            )
+                            : null,
+                    onTap: () => Navigator.pop(context, b.id),
+                  ),
+              ],
+            ),
+          ),
+    );
+    if (res != null) onChanged(res);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = boutiques.where((e) => e.id == selectedId).firstOrNull;
+    return GestureDetector(
+      onTap: () => _open(context),
+      child: Container(
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: _fieldDecoration(error: b == null),
+        child: Row(
+          children: [
+            Icon(
+              Icons.storefront_rounded,
+              size: 18,
+              color: b == null ? AppColors.textMuted : AppColors.primary,
+            ),
+            const Gap(8),
+            Expanded(
+              child: Text(
+                b == null ? 'Sélectionner une boutique...' : b.libelle,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: b == null ? AppColors.textMuted : AppColors.textDark,
                 ),
               ),
             ),

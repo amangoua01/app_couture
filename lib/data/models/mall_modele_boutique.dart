@@ -8,10 +8,10 @@ class MallModeleInfo {
   MallModeleInfo({required this.id, required this.libelle, this.photo});
 
   factory MallModeleInfo.fromJson(Map<String, dynamic> json) => MallModeleInfo(
-        id: json['id'],
-        libelle: json['libelle'] ?? '',
-        photo: json['photo'] != null ? FichierServer.fromJson(json['photo']) : null,
-      );
+    id: json['id'],
+    libelle: json['libelle'] ?? '',
+    photo: json['photo'] != null ? FichierServer.fromJson(json['photo']) : null,
+  );
 }
 
 class MallBoutiqueInfo {
@@ -19,9 +19,14 @@ class MallBoutiqueInfo {
   final String libelle;
   final String situation;
 
-  MallBoutiqueInfo({required this.id, required this.libelle, required this.situation});
+  MallBoutiqueInfo({
+    required this.id,
+    required this.libelle,
+    required this.situation,
+  });
 
-  factory MallBoutiqueInfo.fromJson(Map<String, dynamic> json) => MallBoutiqueInfo(
+  factory MallBoutiqueInfo.fromJson(Map<String, dynamic> json) =>
+      MallBoutiqueInfo(
         id: json['id'],
         libelle: json['libelle'] ?? '',
         situation: json['situation'] ?? '',
@@ -53,21 +58,20 @@ class MallPromotionNouveau {
     this.image,
   });
 
-  factory MallPromotionNouveau.fromJson(Map<String, dynamic> json) =>
-      MallPromotionNouveau(
-        id: json['id'] ?? 0,
-        isPromotion: json['isPromotion'] == true,
-        isNouveau: json['isNouveau'] == true,
-        prixPromotion: json['prixPromotion']?.toString(),
-        prixUnite: json['prixUnite']?.toString(),
-        prixNouveau: json['prixNouveau']?.toString(),
-        dateFinPromotion: json['dateFinPromotion'],
-        quantite: json['quantite'],
-        isActive: json['isActive'] == true,
-        image: json['image'] != null
-            ? FichierServer.fromJson(json['image'])
-            : null,
-      );
+  factory MallPromotionNouveau.fromJson(
+    Map<String, dynamic> json,
+  ) => MallPromotionNouveau(
+    id: json['id'] ?? 0,
+    isPromotion: json['isPromotion'] == true,
+    isNouveau: json['isNouveau'] == true,
+    prixPromotion: json['prixPromotion']?.toString(),
+    prixUnite: json['prixUnite']?.toString(),
+    prixNouveau: json['prixNouveau']?.toString(),
+    dateFinPromotion: json['dateFinPromotion'],
+    quantite: json['quantite'],
+    isActive: json['isActive'] == true,
+    image: json['image'] != null ? FichierServer.fromJson(json['image']) : null,
+  );
 }
 
 class MallModeleBoutique {
@@ -77,10 +81,14 @@ class MallModeleBoutique {
   final MallBoutiqueInfo? boutique;
   final bool isActive;
   final bool? isSurMesure;
+  final int? quantite;
+  final String? taille;
   final List<MallPromotionNouveau> promotionNouveaus;
 
-  bool get isNouveaute => promotionNouveaus.any((e) => e.isNouveau && e.isActive);
-  bool get isPromotion => promotionNouveaus.any((e) => e.isPromotion && e.isActive);
+  bool get isNouveaute =>
+      promotionNouveaus.any((e) => e.isNouveau && e.isActive);
+  bool get isPromotion =>
+      promotionNouveaus.any((e) => e.isPromotion && e.isActive);
 
   MallPromotionNouveau? get activePromo =>
       promotionNouveaus.where((e) => e.isPromotion && e.isActive).firstOrNull;
@@ -95,6 +103,8 @@ class MallModeleBoutique {
     this.boutique,
     required this.isActive,
     this.isSurMesure,
+    this.quantite,
+    this.taille,
     this.promotionNouveaus = const [],
   });
 
@@ -102,16 +112,25 @@ class MallModeleBoutique {
       MallModeleBoutique(
         id: json['id'],
         prix: json['prix'] ?? '0',
-        modele: json['modele'] != null
-            ? MallModeleInfo.fromJson(json['modele'])
-            : null,
-        boutique: json['boutique'] != null
-            ? MallBoutiqueInfo.fromJson(json['boutique'])
-            : null,
+        modele:
+            json['modele'] != null
+                ? MallModeleInfo.fromJson(json['modele'])
+                : null,
+        boutique:
+            json['boutique'] != null
+                ? MallBoutiqueInfo.fromJson(json['boutique'])
+                : null,
         isActive: json['isActive'] ?? true,
         isSurMesure: json['isSurMesure'],
-        promotionNouveaus: (json['modeleBoutiquePromotionNouveaus'] as List? ?? [])
-            .map((e) => MallPromotionNouveau.fromJson(e))
-            .toList(),
+        taille:
+            (json['taille'] as String?)?.trim().isEmpty == true
+                ? null
+                : json['taille'] as String?,
+        quantite:
+            json['quantite'] is num ? (json['quantite'] as num).toInt() : null,
+        promotionNouveaus:
+            (json['modeleBoutiquePromotionNouveaus'] as List? ?? [])
+                .map((e) => MallPromotionNouveau.fromJson(e))
+                .toList(),
       );
 }
