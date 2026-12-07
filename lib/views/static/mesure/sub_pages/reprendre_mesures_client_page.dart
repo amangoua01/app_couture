@@ -205,13 +205,46 @@ class _ClientHistoryView extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    item.piece.typeMesure?.libelle.value ??
-                                        "Pièce",
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                    ),
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          item
+                                                  .piece
+                                                  .typeMesure
+                                                  ?.libelle
+                                                  .value ??
+                                              "Pièce",
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                      if (i == 0 && ctl.pieces.length > 1) ...[
+                                        const Gap(8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 7,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.secondary,
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            "Récent",
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                   const Gap(4),
                                   Text(
@@ -229,16 +262,44 @@ class _ClientHistoryView extends StatelessWidget {
                                       color: Colors.grey[500],
                                     ),
                                   ),
-                                  const Gap(4),
-                                  Text(
-                                    item.piece.mensurations.isEmpty
-                                        ? "Taille standard"
-                                        : "${item.piece.mensurations.length} mensurations enregistrées",
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.textMuted,
+                                  const Gap(8),
+                                  if (item.piece.mensurations.isEmpty)
+                                    const Text(
+                                      "Taille standard",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.textMuted,
+                                      ),
+                                    )
+                                  else
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 6,
+                                      children: [
+                                        for (final m in item.piece.mensurations)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: CardStyle.pastel(
+                                                AppColors.primary,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              "${m.categorieMesure?.libelle ?? 'Mesure'} : ${m.taille}",
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.primary,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
                                     ),
-                                  ),
                                 ],
                               ),
                             ),

@@ -36,9 +36,11 @@ class LoginPage extends StatelessWidget {
                         const Gap(50),
                         Center(
                           child: SeasonalLogoFrame(
+                            size: 100,
                             child: Image.asset(
                               "assets/images/logo_ateliya.png",
-                              height: 90,
+                              width: 64,
+                              height: 64,
                               fit: BoxFit.contain,
                             ),
                           ),

@@ -82,7 +82,14 @@ class ReprendreMesuresClientPageVctl extends AuthViewController {
                       PieceHistorique(piece: piece, date: facture.dateDepot),
                 ),
               )
-              .toList();
+              .toList()
+            // Les plus récentes d'abord ; sans date, tout en bas.
+            ..sort((a, b) {
+              if (a.date == null && b.date == null) return 0;
+              if (a.date == null) return 1;
+              if (b.date == null) return -1;
+              return b.date!.compareTo(a.date!);
+            });
     } else {
       // Distingue "le client n'a vraiment aucune commande" d'un échec
       // réseau/serveur : sans ça, les deux cas affichaient le même état
