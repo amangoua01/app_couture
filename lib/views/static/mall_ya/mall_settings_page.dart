@@ -1,6 +1,6 @@
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
-import 'package:ateliya/tools/widgets/c_tab_bar.dart';
+import 'package:ateliya/tools/widgets/app_tab_bar.dart';
 import 'package:ateliya/tools/widgets/inputs/c_text_form_field.dart';
 import 'package:ateliya/views/controllers/mall_ya/mall_settings_vctl.dart';
 import 'package:flutter/material.dart';
@@ -19,13 +19,13 @@ class MallSettingsPage extends StatelessWidget {
         return DefaultTabController(
           length: 4,
           child: Scaffold(
-            backgroundColor: const Color(0xFFF5F7FA),
+            backgroundColor: AppColors.scaffoldBg,
             appBar: AppBar(
               title: const Text(
                 'Paramètres boutique',
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
-              backgroundColor: const Color(0xFF062A22),
+              backgroundColor: AppColors.primaryDark,
               foregroundColor: Colors.white,
               elevation: 0,
             ),
@@ -34,8 +34,21 @@ class MallSettingsPage extends StatelessWidget {
                     ? const _LoadingSkeleton()
                     : Column(
                       children: [
-                        const CTabBar(
-                          tabs: ['Général', 'Nouveautés', 'Promos', 'Réseaux'],
+                        const AppTabBar(
+                          isScrollable: true,
+                          margin: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                          tabs: [
+                            AppTabItem(
+                              'Général',
+                              icon: Icons.storefront_rounded,
+                            ),
+                            AppTabItem('Nouveautés', icon: Icons.auto_awesome),
+                            AppTabItem(
+                              'Promos',
+                              icon: Icons.local_offer_rounded,
+                            ),
+                            AppTabItem('Réseaux', icon: Icons.share_rounded),
+                          ],
                         ),
                         Expanded(
                           child: TabBarView(
@@ -46,8 +59,8 @@ class MallSettingsPage extends StatelessWidget {
                                 titleCtl: ctl.nouveauHeaderTitleCtl,
                                 subtitleCtl: ctl.nouveauHeaderSubtitleCtl,
                                 descriptionCtl: ctl.nouveauHeaderDescriptionCtl,
-                                icon: Icons.new_releases_rounded,
-                                color: const Color(0xFF1565C0),
+                                icon: Icons.auto_awesome,
+                                color: AppColors.primary,
                                 label: 'Nouveautés',
                                 hint:
                                     'Bandeau affiché au-dessus de vos modèles marqués "Nouveau".',
@@ -60,7 +73,7 @@ class MallSettingsPage extends StatelessWidget {
                                 subtitleCtl: ctl.promoHeaderSubtitleCtl,
                                 descriptionCtl: ctl.promoHeaderDescriptionCtl,
                                 icon: Icons.local_offer_rounded,
-                                color: const Color(0xFFC2185B),
+                                color: AppColors.secondary,
                                 label: 'Promotions',
                                 hint:
                                     'Bandeau affiché au-dessus de vos modèles en promotion.',
@@ -102,17 +115,20 @@ class _GeneralTab extends StatelessWidget {
           children: [
             CTextFormField(
               externalLabel: 'Nom de la boutique',
+              prefixIcon: const _FieldIcon(Icons.storefront_rounded),
               require: true,
               controller: ctl.libelleCtl,
               textCapitalization: TextCapitalization.words,
             ),
             CTextFormField(
               externalLabel: 'Email de contact',
+              prefixIcon: const _FieldIcon(Icons.mail_outline_rounded),
               controller: ctl.emailCtl,
               keyboardType: TextInputType.emailAddress,
             ),
             CTextFormField(
               externalLabel: 'Téléphone',
+              prefixIcon: const _FieldIcon(Icons.phone_outlined),
               controller: ctl.numeroCtl,
               keyboardType: TextInputType.phone,
             ),
@@ -187,20 +203,32 @@ class _HeaderTab extends StatelessWidget {
           subtitle: hint,
         ),
         const Gap(16),
+        _BandeauPreview(
+          badgeCtl: badgeCtl,
+          titleCtl: titleCtl,
+          subtitleCtl: subtitleCtl,
+          color: color,
+          icon: icon,
+          label: label,
+        ),
+        const Gap(16),
         _Card(
           children: [
             CTextFormField(
               externalLabel: 'Badge (ex : Collections Récentes)',
+              prefixIcon: const _FieldIcon(Icons.sell_outlined),
               controller: badgeCtl,
               textCapitalization: TextCapitalization.sentences,
             ),
             CTextFormField(
               externalLabel: 'Titre principal',
+              prefixIcon: const _FieldIcon(Icons.title_rounded),
               controller: titleCtl,
               textCapitalization: TextCapitalization.sentences,
             ),
             CTextFormField(
               externalLabel: 'Sous-titre',
+              prefixIcon: const _FieldIcon(Icons.short_text_rounded),
               controller: subtitleCtl,
               textCapitalization: TextCapitalization.sentences,
             ),
@@ -249,7 +277,7 @@ class _ReseauxTab extends StatelessWidget {
       children: [
         const _SectionHeader(
           icon: Icons.share_rounded,
-          color: Color(0xFF37474F),
+          color: AppColors.primary,
           title: 'Réseaux sociaux',
           subtitle:
               'Ajoutez vos liens pour que vos clients puissent vous suivre.',
@@ -278,7 +306,7 @@ class _ReseauxTab extends StatelessWidget {
             ),
             _SocialField(
               icon: Icons.music_note_rounded,
-              color: Colors.black,
+              color: AppColors.textDark,
               label: 'TikTok',
               controller: ctl.tiktokCtl,
             ),
@@ -300,7 +328,7 @@ class _ReseauxTab extends StatelessWidget {
         const Gap(24),
         CButton(
           title: 'Enregistrer',
-          color: const Color(0xFF37474F),
+          color: AppColors.primary,
           enabled: !ctl.saving,
           icon:
               ctl.saving
@@ -354,6 +382,127 @@ class _SocialField extends StatelessWidget {
 
 // ── Widgets communs ───────────────────────────────────────────────────────────
 
+class _FieldIcon extends StatelessWidget {
+  final IconData icon;
+  const _FieldIcon(this.icon);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(12),
+    child: Icon(icon, color: AppColors.primary, size: 20),
+  );
+}
+
+/// Aperçu en direct du bandeau tel que le verront les clients sur le Mall.
+class _BandeauPreview extends StatelessWidget {
+  final TextEditingController badgeCtl;
+  final TextEditingController titleCtl;
+  final TextEditingController subtitleCtl;
+  final Color color;
+  final IconData icon;
+  final String label;
+  const _BandeauPreview({
+    required this.badgeCtl,
+    required this.titleCtl,
+    required this.subtitleCtl,
+    required this.color,
+    required this.icon,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([badgeCtl, titleCtl, subtitleCtl]),
+      builder: (_, __) {
+        final badge = badgeCtl.text.trim();
+        final titre = titleCtl.text.trim();
+        final sous = subtitleCtl.text.trim();
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.primary, AppColors.primaryDark],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.visibility_outlined,
+                    color: Colors.white54,
+                    size: 13,
+                  ),
+                  const Gap(5),
+                  const Text(
+                    'APERÇU DU BANDEAU',
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                      color: Colors.white54,
+                    ),
+                  ),
+                ],
+              ),
+              const Gap(12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.secondary.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, color: AppColors.secondary, size: 12),
+                    const Gap(5),
+                    Text(
+                      badge.isEmpty ? label : badge,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.secondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Gap(10),
+              Text(
+                titre.isEmpty ? 'Votre titre principal' : titre,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  height: 1.2,
+                  color: titre.isEmpty ? Colors.white38 : Colors.white,
+                ),
+              ),
+              const Gap(4),
+              Text(
+                sous.isEmpty ? 'Votre sous-titre' : sous,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: sous.isEmpty ? Colors.white30 : Colors.white70,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _SectionHeader extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -376,7 +525,7 @@ class _SectionHeader extends StatelessWidget {
             color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, color: color, size: 20),
+          child: Icon(icon, color: color, size: 22),
         ),
         const Gap(12),
         Expanded(
@@ -388,12 +537,15 @@ class _SectionHeader extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
-                  color: color,
+                  color: AppColors.textDark,
                 ),
               ),
               Text(
                 subtitle,
-                style: const TextStyle(fontSize: 11, color: Colors.grey),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textMuted,
+                ),
               ),
             ],
           ),
