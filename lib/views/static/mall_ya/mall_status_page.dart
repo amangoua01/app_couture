@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/widgets/mall_header.dart';
 import 'package:ateliya/data/models/mall_statut.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/widgets/inputs/c_image_picker_field.dart';
@@ -8,88 +9,24 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
-const _kColor = Color(0xFF00695C);
+const _kColor = AppColors.primary;
 
 class MallStatusPage extends StatelessWidget {
   const MallStatusPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.of(context).padding.top;
-
     return GetBuilder(
       init: MallStatusVctl(),
       builder: (ctl) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F7FA),
+          backgroundColor: AppColors.scaffoldBg,
           body: CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
-              SliverAppBar(
-                pinned: true,
-                expandedHeight: 150,
-                backgroundColor: const Color(0xFF062A22),
-                automaticallyImplyLeading: false,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.vertical(
-                        bottom: Radius.circular(32),
-                      ),
-                    ),
-                    padding: EdgeInsets.fromLTRB(16, topPadding + 56, 16, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Gap(12),
-                        const Text(
-                          'Statuts boutique',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            height: 1.2,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const Gap(6),
-                        Text(
-                          'Publiez des statuts visibles par vos clients.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white.withValues(alpha: 0.6),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                title: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Get.back(),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.15),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white,
-                          size: 17,
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    const SizedBox(width: 40),
-                  ],
-                ),
+              MallHeader(
+                title: 'Statuts boutique',
+                subtitle: 'Publiez des statuts visibles par vos clients.',
               ),
               if (ctl.statuts.isEmpty)
                 SliverFillRemaining(
@@ -115,14 +52,17 @@ class MallStatusPage extends StatelessWidget {
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 15,
-                            color: Color(0xFF062A22),
+                            color: AppColors.primaryDark,
                           ),
                         ),
                         const Gap(6),
                         const Text(
                           'Appuyez sur + pour publier\nvotre premier statut.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textMuted,
+                          ),
                         ),
                       ],
                     ),
@@ -232,7 +172,7 @@ class MallStatusPage extends StatelessWidget {
       message: 'Supprimer ce statut ?',
       validText: 'Supprimer',
       cancelText: 'Annuler',
-      secondaryColor: Colors.red,
+      secondaryColor: AppColors.danger,
     );
     if (confirm == true) ctl.deleteStatut(statut.id);
   }
@@ -289,7 +229,7 @@ class _StatusBubble extends StatelessWidget {
             child: Text(
               _timeAgo(statut.createdAt),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 10, color: Colors.grey),
+              style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -386,7 +326,7 @@ class _StatutRow extends StatelessWidget {
                         ? statut.contenu!
                         : statut.type,
                     style: const TextStyle(
-                      color: Color(0xFF062A22),
+                      color: AppColors.primaryDark,
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
                     ),
@@ -399,14 +339,14 @@ class _StatutRow extends StatelessWidget {
                       const Icon(
                         Icons.visibility_rounded,
                         size: 11,
-                        color: Colors.grey,
+                        color: AppColors.textMuted,
                       ),
                       const Gap(3),
                       Text(
                         '${statut.vues} vue${statut.vues > 1 ? 's' : ''}',
                         style: const TextStyle(
                           fontSize: 11,
-                          color: Colors.grey,
+                          color: AppColors.textMuted,
                         ),
                       ),
                       const Gap(8),
@@ -415,7 +355,7 @@ class _StatutRow extends StatelessWidget {
                           'Expire ${_timeLeft(statut.expiresAt!)}',
                           style: const TextStyle(
                             fontSize: 11,
-                            color: Colors.grey,
+                            color: AppColors.textMuted,
                           ),
                         ),
                     ],
@@ -428,12 +368,12 @@ class _StatutRow extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.12),
+                  color: AppColors.danger.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.delete_rounded,
-                  color: Colors.red,
+                  color: AppColors.danger,
                   size: 16,
                 ),
               ),
@@ -817,7 +757,7 @@ class _StatutFormSheet extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF062A22),
+                              color: AppColors.primaryDark,
                             ),
                           ),
                         ],

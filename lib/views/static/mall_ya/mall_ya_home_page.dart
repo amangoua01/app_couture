@@ -46,10 +46,12 @@ class MallYaHomePage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
             children: [
               _CarteVitrine(ctl: ctl),
-              const SizedBox(height: 28),
-              _Groupe(titre: 'Ma boutique en ligne', items: items(_maBoutique)),
-              const SizedBox(height: 24),
-              _Groupe(titre: 'Commandes et achats', items: items(_commandes)),
+              const SizedBox(height: 22),
+              _Titre('Ma boutique'),
+              _Grille(items: items(_maBoutique)),
+              const SizedBox(height: 22),
+              _Titre('Commandes et achats'),
+              _Liste(items: items(_commandes)),
             ],
           ),
         );
@@ -58,7 +60,8 @@ class MallYaHomePage extends StatelessWidget {
   }
 }
 
-/// Bloc principal : l'adresse de la vitrine et les trois gestes utiles.
+/// Bloc principal compact : adresse de la vitrine (avec copie rapide) puis
+/// le geste principal « Voir » et le partage côte à côte.
 class _CarteVitrine extends StatelessWidget {
   final MallYaHomeVctl ctl;
   const _CarteVitrine({required this.ctl});
@@ -69,87 +72,134 @@ class _CarteVitrine extends StatelessWidget {
     final configure = code != null && code.isNotEmpty;
 
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          colors: [AppColors.primary, AppColors.primaryDark],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'VOTRE BOUTIQUE EN LIGNE',
-            style: TextStyle(
-              fontSize: 10.5,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.w600,
-              color: AppColors.secondary,
-            ),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'Vos modèles visibles par tous les acheteurs',
-            style: TextStyle(
-              fontSize: 20,
-              height: 1.2,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 10),
-          if (configure)
-            Text(
-              MallService.urlOf(code).toString().replaceFirst('https://', ''),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontFamily: 'GeistMono',
-                fontSize: 12,
-                color: Colors.white70,
-              ),
-            )
-          else
-            const Text(
-              "Le code marchand est manquant : la vitrine n'est pas encore configurée.",
-              style: TextStyle(fontSize: 12.5, color: Colors.white70),
-            ),
-          const SizedBox(height: 18),
-          // Geste principal : grand bouton rond, comme « Déposer » sur l'accueil.
-          SizedBox(
-            width: double.infinity,
-            height: 54,
-            child: FilledButton.icon(
-              onPressed: configure ? () => ouvrirVitrine(code) : null,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.secondary,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: Colors.white24,
-                shape: const StadiumBorder(),
-                textStyle: const TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w700,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.secondary.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  AppIconsBold.globe,
+                  size: 18,
+                  color: AppColors.secondary,
                 ),
               ),
-              icon: const Icon(AppIconsBold.globe, size: 21),
-              label: const Text('Voir ma boutique'),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Votre boutique en ligne',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      'Visible par tous les acheteurs',
+                      style: TextStyle(fontSize: 11.5, color: Colors.white60),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.link_rounded, size: 16, color: Colors.white54),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    configure
+                        ? MallService.urlOf(
+                          code,
+                        ).toString().replaceFirst('https://', '')
+                        : "Code marchand manquant : vitrine non configurée.",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: configure ? 'GeistMono' : null,
+                      fontSize: 11.5,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: configure ? ctl.copierLien : null,
+                  tooltip: 'Copier le lien',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(
+                    AppIcons.copy,
+                    size: 18,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                child: _BoutonRond(
-                  icon: AppIcons.shareNetwork,
-                  label: 'Partager',
-                  onTap: configure ? ctl.shareBoutique : null,
+                child: SizedBox(
+                  height: 44,
+                  child: FilledButton.icon(
+                    onPressed: configure ? () => ouvrirVitrine(code) : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.secondary,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: Colors.white24,
+                      shape: const StadiumBorder(),
+                      textStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    label: const Text('Voir ma boutique'),
+                  ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _BoutonRond(
-                  icon: AppIcons.copy,
-                  label: 'Copier le lien',
-                  onTap: configure ? ctl.copierLien : null,
+              const SizedBox(width: 10),
+              SizedBox(
+                height: 44,
+                child: OutlinedButton.icon(
+                  onPressed: configure ? ctl.shareBoutique : null,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white54),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    textStyle: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  icon: const Icon(AppIcons.shareNetwork, size: 17),
+                  label: const Text('Partager'),
                 ),
               ),
             ],
@@ -160,117 +210,227 @@ class _CarteVitrine extends StatelessWidget {
   }
 }
 
-/// Bouton rond à contour blanc, pour les gestes secondaires sur fond vert.
-class _BoutonRond extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-  const _BoutonRond({required this.icon, required this.label, this.onTap});
+class _Titre extends StatelessWidget {
+  final String titre;
+  const _Titre(this.titre);
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 48,
-      child: OutlinedButton.icon(
-        onPressed: onTap,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: Colors.white,
-          side: const BorderSide(color: Colors.white54),
-          shape: const StadiumBorder(),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          textStyle: const TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        icon: Icon(icon, size: 18),
-        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 2, bottom: 10),
+    child: Text(
+      titre.toUpperCase(),
+      style: const TextStyle(
+        fontSize: 10.5,
+        letterSpacing: 1.1,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textMuted,
       ),
-    );
-  }
+    ),
+  );
 }
 
-class _Groupe extends StatelessWidget {
-  final String titre;
+/// Pastille d'icône teintée (vert pour l'activité, doré pour les achats).
+class _Pastille extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  const _Pastille(this.icon, this.color);
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 42,
+    height: 42,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(13),
+    ),
+    child: Icon(icon, size: 22, color: color),
+  );
+}
+
+/// Grille 2 colonnes pour les outils de la boutique : plus lisible et plus
+/// compact qu'une longue liste.
+class _Grille extends StatelessWidget {
   final List<MallYaMenuItem> items;
-  const _Groupe({required this.titre, required this.items});
+  const _Grille({required this.items});
 
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 2, bottom: 10),
-          child: Text(
-            titre.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 10.5,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textMuted,
-            ),
-          ),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: const Color(0xFFDDE3DF)),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            children: [
-              for (var i = 0; i < items.length; i++) ...[
-                if (i > 0) const Divider(height: 1, color: Color(0xFFDDE3DF)),
-                InkWell(
-                  onTap: items[i].onTap,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(items[i].icon, size: 24, color: AppColors.primary),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                items[i].label,
-                                style: const TextStyle(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textDark,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                items[i].subtitle,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  color: AppColors.textMuted,
-                                ),
-                              ),
-                            ],
+    return LayoutBuilder(
+      builder: (_, c) {
+        const gap = 10.0;
+        final w = (c.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              SizedBox(
+                // Le dernier élément d'une série impaire occupe toute la largeur.
+                width:
+                    (i == items.length - 1 && items.length.isOdd)
+                        ? c.maxWidth
+                        : w,
+                child: Builder(
+                  builder: (_) {
+                    final it = items[i];
+                    final large = i == items.length - 1 && items.length.isOdd;
+                    return Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      child: InkWell(
+                        onTap: it.onTap,
+                        borderRadius: BorderRadius.circular(18),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: const Color(0xFFDDE3DF)),
+                            borderRadius: BorderRadius.circular(18),
                           ),
+                          child:
+                              large
+                                  ? Row(
+                                    children: [
+                                      _Pastille(it.icon, AppColors.primary),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              it.label,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.textDark,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              it.subtitle,
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                color: AppColors.textMuted,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const Icon(
+                                        AppIcons.caretRight,
+                                        size: 18,
+                                        color: AppColors.textMuted,
+                                      ),
+                                    ],
+                                  )
+                                  : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      _Pastille(it.icon, AppColors.primary),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        it.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.textDark,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        it.subtitle,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          height: 1.25,
+                                          color: AppColors.textMuted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                         ),
-                        const Icon(
-                          AppIcons.caretRight,
-                          size: 18,
-                          color: AppColors.textMuted,
-                        ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    );
+                  },
                 ),
-              ],
-            ],
-          ),
-        ),
-      ],
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Liste extends StatelessWidget {
+  final List<MallYaMenuItem> items;
+  const _Liste({required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFDDE3DF)),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0)
+              const Divider(height: 1, indent: 72, color: Color(0xFFDDE3DF)),
+            InkWell(
+              onTap: items[i].onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 11,
+                ),
+                child: Row(
+                  children: [
+                    _Pastille(items[i].icon, AppColors.secondary),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            items[i].label,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textDark,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            items[i].subtitle,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      AppIcons.caretRight,
+                      size: 18,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

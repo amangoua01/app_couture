@@ -19,7 +19,7 @@ class MallEditionModelePage extends StatelessWidget {
       init: MallEditionModeleVctl(item: item),
       builder: (ctl) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F7FA),
+          backgroundColor: AppColors.scaffoldBg,
           appBar: AppBar(
             backgroundColor: AppColors.primary,
             elevation: 0,
@@ -78,7 +78,7 @@ class MallEditionModelePage extends StatelessWidget {
                   children: [
                     _ToggleRow(
                       icon: Icons.fiber_new_rounded,
-                      iconColor: const Color(0xFF1565C0),
+                      iconColor: AppColors.primary,
                       title: 'Nouveauté',
                       subtitle:
                           'Mettre en avant ce modèle dans la section Nouveautés',
@@ -88,7 +88,7 @@ class MallEditionModelePage extends StatelessWidget {
                     const Divider(height: 20),
                     _ToggleRow(
                       icon: Icons.straighten_rounded,
-                      iconColor: const Color(0xFF6A1B9A),
+                      iconColor: AppColors.green,
                       title: 'Sur Mesure',
                       subtitle:
                           'Indique que ce modèle peut être fait sur mesure',
@@ -98,7 +98,7 @@ class MallEditionModelePage extends StatelessWidget {
                     const Divider(height: 20),
                     _ToggleRow(
                       icon: Icons.local_offer_rounded,
-                      iconColor: const Color(0xFFC2185B),
+                      iconColor: AppColors.secondary,
                       title: 'Promotion',
                       subtitle: 'Activer une réduction pour ce modèle',
                       value: ctl.isPromotion,
@@ -188,14 +188,14 @@ class _SectionCard extends StatelessWidget {
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF062A22),
+              color: AppColors.primaryDark,
             ),
           ),
           if (subtitle != null) ...[
             const Gap(2),
             Text(
               subtitle!,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
             ),
           ],
           const Gap(14),
@@ -245,12 +245,15 @@ class _ToggleRow extends StatelessWidget {
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
-                  color: Color(0xFF062A22),
+                  color: AppColors.primaryDark,
                 ),
               ),
               Text(
                 subtitle,
-                style: const TextStyle(fontSize: 11, color: Colors.grey),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textMuted,
+                ),
               ),
             ],
           ),

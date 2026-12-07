@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/widgets/mall_header.dart';
 import 'package:ateliya/data/models/mall_slide.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/widgets/inputs/c_image_picker_field.dart';
@@ -14,112 +15,20 @@ class MallCouverturesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.of(context).padding.top;
     return GetBuilder(
       init: MallCouverturesVctl(),
       builder: (ctl) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F7FA),
+          backgroundColor: AppColors.scaffoldBg,
           body: CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
-              SliverAppBar(
-                pinned: true,
-                expandedHeight: 150,
-                backgroundColor: const Color(0xFF062A22),
-                automaticallyImplyLeading: false,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.vertical(
-                        bottom: Radius.circular(32),
-                      ),
-                    ),
-                    padding: EdgeInsets.fromLTRB(16, topPadding + 56, 16, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Gap(12),
-                        const Text(
-                          'Couvertures boutique',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            height: 1.2,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const Gap(6),
-                        Text(
-                          'Gérez les bannières mises en avant sur votre vitrine.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white.withValues(alpha: 0.6),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                title: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Get.back(),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.15),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white,
-                          size: 17,
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.15),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.panorama_rounded,
-                            color: Colors.white,
-                            size: 16,
-                          ),
-                          const Gap(6),
-                          Text(
-                            '${ctl.slides.length} slide${ctl.slides.length > 1 ? 's' : ''}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    const SizedBox(width: 40),
-                  ],
-                ),
+              MallHeader(
+                title: 'Couvertures boutique',
+                subtitle: 'Gérez les bannières de votre vitrine.',
+                pillIcon: Icons.panorama_rounded,
+                pillText:
+                    '${ctl.slides.length} slide${ctl.slides.length > 1 ? 's' : ''}',
               ),
               ctl.loading
                   ? const SliverFillRemaining(
@@ -141,7 +50,7 @@ class MallCouverturesPage extends StatelessWidget {
                             ),
                             child: const Icon(
                               Icons.panorama_rounded,
-                              color: Color(0xFFE65100),
+                              color: AppColors.secondary,
                               size: 36,
                             ),
                           ),
@@ -151,14 +60,17 @@ class MallCouverturesPage extends StatelessWidget {
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 15,
-                              color: Color(0xFF062A22),
+                              color: AppColors.primaryDark,
                             ),
                           ),
                           const Gap(6),
                           const Text(
                             'Ajoutez une bannière pour mettre\nvotre boutique en avant.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textMuted,
+                            ),
                           ),
                         ],
                       ),
@@ -196,7 +108,7 @@ class MallCouverturesPage extends StatelessWidget {
           floatingActionButton: _FabAction(
             icon: Icons.add_rounded,
             label: 'Nouveau slide',
-            color: const Color(0xFFE65100),
+            color: AppColors.secondary,
             onTap: () => _showForm(context, ctl),
           ),
         );
@@ -280,7 +192,7 @@ class _SlideTile extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE65100),
+                            color: AppColors.secondary,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -299,7 +211,7 @@ class _SlideTile extends StatelessWidget {
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 14,
-                          color: Color(0xFF062A22),
+                          color: AppColors.primaryDark,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -310,7 +222,7 @@ class _SlideTile extends StatelessWidget {
                           slide.subtitle!,
                           style: const TextStyle(
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: AppColors.textMuted,
                           ),
                         ),
                       ],
@@ -321,14 +233,17 @@ class _SlideTile extends StatelessWidget {
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 13,
-                            color: Color(0xFFE65100),
+                            color: AppColors.secondary,
                           ),
                         ),
                       ],
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded, color: Colors.grey),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textMuted,
+                ),
               ],
             ),
           ),
@@ -343,7 +258,7 @@ class _SlideTile extends StatelessWidget {
     color: const Color(0xFFFBE9E7),
     child: const Icon(
       Icons.panorama_rounded,
-      color: Color(0xFFE65100),
+      color: AppColors.secondary,
       size: 40,
     ),
   );
@@ -406,14 +321,10 @@ class _SlideFormSheet extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE65100).withValues(alpha: 0.1),
+                        color: AppColors.secondary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(
-                        icon,
-                        color: const Color(0xFFE65100),
-                        size: 18,
-                      ),
+                      child: Icon(icon, color: AppColors.secondary, size: 18),
                     ),
                     const Gap(10),
                     Text(
@@ -421,7 +332,7 @@ class _SlideFormSheet extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF062A22),
+                        color: AppColors.primaryDark,
                       ),
                     ),
                   ],
@@ -477,7 +388,7 @@ class _SlideFormSheet extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE65100),
+                      color: AppColors.secondary,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(

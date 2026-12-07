@@ -1,6 +1,8 @@
 import 'package:ateliya/data/models/user_adresse.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
+import 'package:ateliya/tools/widgets/empty_page.dart';
+import 'package:ateliya/tools/widgets/mall_header.dart';
 import 'package:ateliya/tools/widgets/inputs/c_text_form_field.dart';
 import 'package:ateliya/views/controllers/mall_ya/mes_adresses_vctl.dart';
 import 'package:flutter/material.dart';
@@ -16,32 +18,41 @@ class MesAdressesPage extends StatelessWidget {
       init: MesAdressesVctl(),
       builder: (ctl) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F7FA),
-          appBar: AppBar(
-            title: const Text(
-              'Mes adresses',
-              style: TextStyle(fontWeight: FontWeight.w800),
-            ),
-            backgroundColor: const Color(0xFF062A22),
-            foregroundColor: Colors.white,
-            elevation: 0,
-          ),
-          floatingActionButton: FloatingActionButton(
-            backgroundColor: const Color(0xFF062A22),
+          backgroundColor: AppColors.scaffoldBg,
+          floatingActionButton: FloatingActionButton.extended(
+            backgroundColor: AppColors.secondary,
             foregroundColor: Colors.white,
             onPressed: () => _showBottomSheet(context, ctl),
-            child: const Icon(Icons.add_rounded),
+            icon: const Icon(Icons.add_location_alt_rounded),
+            label: const Text(
+              'Ajouter',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
-          body:
-              ctl.adresses.isEmpty
-                  ? const Center(
-                    child: Text(
-                      'Aucune adresse enregistrée.',
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  )
-                  : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
+          body: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              MallHeader(
+                title: 'Mes adresses',
+                subtitle: 'Vos adresses de livraison enregistrées.',
+                pillIcon: Icons.place_rounded,
+                pillText:
+                    '${ctl.adresses.length} adresse${ctl.adresses.length > 1 ? 's' : ''}',
+              ),
+              if (ctl.adresses.isEmpty)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: EmptyPage(
+                    icon: Icons.location_off_outlined,
+                    title: 'Aucune adresse',
+                    subtitle:
+                        'Ajoutez une adresse pour accélérer vos prochaines commandes.',
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                  sliver: SliverList.separated(
                     itemCount: ctl.adresses.length,
                     separatorBuilder: (_, __) => const Gap(10),
                     itemBuilder:
@@ -56,6 +67,9 @@ class MesAdressesPage extends StatelessWidget {
                               ),
                         ),
                   ),
+                ),
+            ],
+          ),
         );
       },
     );
@@ -125,7 +139,7 @@ class MesAdressesPage extends StatelessWidget {
                         const Gap(20),
                         CButton(
                           title: item == null ? 'Ajouter' : 'Enregistrer',
-                          color: const Color(0xFF062A22),
+                          color: AppColors.primaryDark,
                           onPressed: () async {
                             await c.save(item: item);
                             if (context.mounted) Get.back();
@@ -170,12 +184,12 @@ class _AdresseTile extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF1565C0).withValues(alpha: 0.1),
+              color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
               Icons.place_rounded,
-              color: Color(0xFF1565C0),
+              color: AppColors.primary,
               size: 20,
             ),
           ),
@@ -189,7 +203,7 @@ class _AdresseTile extends StatelessWidget {
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
-                    color: Color(0xFF062A22),
+                    color: AppColors.primaryDark,
                   ),
                 ),
                 if (item.adresse.isNotEmpty || item.ville.isNotEmpty) ...[
@@ -199,14 +213,30 @@ class _AdresseTile extends StatelessWidget {
                       item.adresse,
                       item.ville,
                     ].where((s) => s.isNotEmpty).join(', '),
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ],
                 if (item.telephone.isNotEmpty) ...[
                   const Gap(2),
-                  Text(
-                    item.telephone,
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.phone_outlined,
+                        size: 13,
+                        color: AppColors.textMuted,
+                      ),
+                      const Gap(4),
+                      Text(
+                        item.telephone,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ],
@@ -214,14 +244,18 @@ class _AdresseTile extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(
-              Icons.edit_rounded,
+              Icons.edit_outlined,
               color: AppColors.primary,
               size: 20,
             ),
             onPressed: onEdit,
           ),
           IconButton(
-            icon: const Icon(Icons.delete_rounded, color: Colors.red, size: 20),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: AppColors.danger,
+              size: 20,
+            ),
             onPressed: () => ctl.delete(item),
           ),
         ],

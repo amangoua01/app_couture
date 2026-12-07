@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/widgets/empty_page.dart';
 import 'package:ateliya/data/models/mall_modele_boutique.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/widgets/swipe_tabs.dart';
@@ -539,11 +540,11 @@ class MallModelesPage extends StatelessWidget {
                     ? const SliverFillRemaining(child: _ModelesSkeleton())
                     : items.isEmpty
                     ? const SliverFillRemaining(
-                      child: Center(
-                        child: Text(
-                          'Aucun modèle trouvé.',
-                          style: TextStyle(color: AppColors.textMuted),
-                        ),
+                      child: EmptyPage(
+                        icon: Icons.checkroom_rounded,
+                        title: 'Aucun modèle trouvé',
+                        subtitle:
+                            'Modifiez votre recherche ou le filtre de boutique.',
                       ),
                     )
                     : SliverPadding(

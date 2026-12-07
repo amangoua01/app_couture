@@ -1,3 +1,5 @@
+import 'package:ateliya/tools/widgets/empty_page.dart';
+import 'package:ateliya/tools/widgets/mall_header.dart';
 import 'package:ateliya/data/models/mall_dashboard_stats.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/views/controllers/mall_ya/mall_commandes_recues_vctl.dart';
@@ -17,122 +19,30 @@ class MallCommandesRecuesPage extends StatelessWidget {
       case 'VALIDEE':
         return const Color(0xFF0A7A5A);
       case 'LIVREE':
-        return const Color(0xFF1565C0);
+        return AppColors.primary;
       case 'ANNULEE':
-        return Colors.red;
+        return AppColors.danger;
       default:
-        return const Color(0xFF062A22);
+        return AppColors.primaryDark;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.of(context).padding.top;
     return GetBuilder(
       init: MallCommandesRecuesVctl(),
       builder: (ctl) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F7FA),
+          backgroundColor: AppColors.scaffoldBg,
           body: CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
-              SliverAppBar(
-                pinned: true,
-                expandedHeight: 150,
-                backgroundColor: const Color(0xFF062A22),
-                automaticallyImplyLeading: false,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.vertical(
-                        bottom: Radius.circular(32),
-                      ),
-                    ),
-                    padding: EdgeInsets.fromLTRB(16, topPadding + 56, 16, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Gap(12),
-                        const Text(
-                          'Commandes reçues',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            height: 1.2,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const Gap(6),
-                        Text(
-                          'Toutes les commandes de votre boutique',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white.withValues(alpha: 0.6),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                title: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Get.back(),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.15),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white,
-                          size: 17,
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.15),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.move_to_inbox_rounded,
-                            color: Colors.white,
-                            size: 16,
-                          ),
-                          const Gap(6),
-                          Text(
-                            '${ctl.commandes.length} commande${ctl.commandes.length > 1 ? 's' : ''}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    const SizedBox(width: 40),
-                  ],
-                ),
+              MallHeader(
+                title: 'Commandes reçues',
+                subtitle: 'Toutes les commandes de votre boutique',
+                pillIcon: Icons.move_to_inbox_rounded,
+                pillText:
+                    '${ctl.commandes.length} commande${ctl.commandes.length > 1 ? 's' : ''}',
               ),
               SliverToBoxAdapter(
                 child: Container(
@@ -200,11 +110,11 @@ class MallCommandesRecuesPage extends StatelessWidget {
               ),
               ctl.commandes.isEmpty
                   ? const SliverFillRemaining(
-                    child: Center(
-                      child: Text(
-                        'Aucune commande reçue',
-                        style: TextStyle(color: Colors.grey),
-                      ),
+                    child: EmptyPage(
+                      icon: Icons.move_to_inbox_rounded,
+                      title: 'Aucune commande reçue',
+                      subtitle:
+                          'Les commandes passées sur votre boutique arriveront ici.',
                     ),
                   )
                   : SliverPadding(
@@ -254,11 +164,11 @@ class _CommandeTile extends StatelessWidget {
       case 'VALIDEE':
         return const Color(0xFF0A7A5A);
       case 'LIVREE':
-        return const Color(0xFF1565C0);
+        return AppColors.primary;
       case 'ANNULEE':
-        return Colors.red;
+        return AppColors.danger;
       default:
-        return Colors.grey;
+        return AppColors.textMuted;
     }
   }
 
@@ -331,18 +241,24 @@ class _CommandeTile extends StatelessWidget {
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
-                      color: Color(0xFF062A22),
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   const Gap(3),
                   Text(
                     _formattedDate,
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                   const Gap(3),
                   Text(
                     'Commande #${order.id}',
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ],
               ),
@@ -355,7 +271,7 @@ class _CommandeTile extends StatelessWidget {
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
-                    color: Color(0xFF062A22),
+                    color: AppColors.primaryDark,
                   ),
                 ),
                 const Gap(6),

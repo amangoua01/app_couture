@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/data/models/mall_favori.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
 import 'package:ateliya/views/controllers/mall_ya/mes_favoris_vctl.dart';
@@ -20,13 +21,13 @@ class FavoriDetailPage extends StatelessWidget {
     final fmt = NumberFormat('#,###', 'fr_FR');
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.scaffoldBg,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             expandedHeight: 300,
             pinned: true,
-            backgroundColor: const Color(0xFF062A22),
+            backgroundColor: AppColors.primaryDark,
             foregroundColor: Colors.white,
             leading: Padding(
               padding: const EdgeInsets.all(8),
@@ -46,17 +47,30 @@ class FavoriDetailPage extends StatelessWidget {
               ),
             ),
             flexibleSpace: FlexibleSpaceBar(
-              background:
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
                   photoUrl != null
                       ? Image.network(photoUrl, fit: BoxFit.cover)
                       : Container(
-                        color: const Color(0xFFE8F5E9),
+                        color: AppColors.scaffoldBg,
                         child: const Icon(
                           Icons.checkroom_rounded,
-                          color: Color(0xFF062A22),
+                          color: AppColors.primaryDark,
                           size: 80,
                         ),
                       ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.center,
+                        colors: [Color(0x66000000), Color(0x00000000)],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           SliverPadding(
@@ -73,7 +87,7 @@ class FavoriDetailPage extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFF062A22),
+                          color: AppColors.primaryDark,
                         ),
                       ),
                     ),
@@ -84,7 +98,7 @@ class FavoriDetailPage extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFC2185B).withValues(alpha: 0.1),
+                        color: AppColors.secondary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -92,7 +106,7 @@ class FavoriDetailPage extends StatelessWidget {
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
-                          color: Color(0xFFC2185B),
+                          color: AppColors.secondary,
                         ),
                       ),
                     ),
@@ -134,7 +148,7 @@ class FavoriDetailPage extends StatelessWidget {
                   builder:
                       (ctl) => CButton(
                         title: 'Retirer des favoris',
-                        color: const Color(0xFFC2185B),
+                        color: AppColors.secondary,
                         icon: const Icon(
                           Icons.favorite_border_rounded,
                           color: Colors.white,
@@ -194,14 +208,14 @@ class _InfoCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFF062A22), size: 18),
+              Icon(icon, color: AppColors.primaryDark, size: 18),
               const Gap(8),
               Text(
                 title,
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
-                  color: Color(0xFF062A22),
+                  color: AppColors.primaryDark,
                 ),
               ),
             ],
@@ -227,7 +241,7 @@ class _InfoRow extends StatelessWidget {
         children: [
           Text(
             '$label : ',
-            style: const TextStyle(fontSize: 13, color: Colors.grey),
+            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
           ),
           Expanded(
             child: Text(
@@ -235,7 +249,7 @@ class _InfoRow extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF062A22),
+                color: AppColors.primaryDark,
               ),
             ),
           ),

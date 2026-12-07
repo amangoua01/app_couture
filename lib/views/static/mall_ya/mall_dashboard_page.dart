@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/widgets/mall_header.dart';
 import 'package:ateliya/data/models/mall_dashboard_stats.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/views/controllers/mall_ya/mall_dashboard_vctl.dart';
@@ -12,112 +13,17 @@ class MallDashboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.of(context).padding.top;
     return GetBuilder(
       init: MallDashboardVctl(),
       builder: (ctl) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F7FA),
+          backgroundColor: AppColors.scaffoldBg,
           body: CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
-              SliverAppBar(
-                pinned: true,
-                expandedHeight: 150,
-                backgroundColor: const Color(0xFF062A22),
-                automaticallyImplyLeading: false,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.vertical(
-                        bottom: Radius.circular(32),
-                      ),
-                    ),
-                    padding: EdgeInsets.fromLTRB(16, topPadding + 56, 16, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Gap(12),
-                        const Text(
-                          'Tableau de bord',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            height: 1.2,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const Gap(6),
-                        Text(
-                          'Vue d\'ensemble de votre activité',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white.withValues(alpha: 0.6),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                title: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Get.back(),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.15),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white,
-                          size: 17,
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.15),
-                        ),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(
-                            Icons.space_dashboard_rounded,
-                            color: Colors.white,
-                            size: 16,
-                          ),
-                          Gap(6),
-                          Text(
-                            'Dashboard',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    const SizedBox(width: 40),
-                  ],
-                ),
+              MallHeader(
+                title: 'Tableau de bord',
+                subtitle: 'Vue d\'ensemble de votre activité',
               ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
@@ -127,7 +33,7 @@ class MallDashboardPage extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF062A22),
+                        color: AppColors.primaryDark,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Column(
@@ -181,7 +87,7 @@ class MallDashboardPage extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF062A22),
+                        color: AppColors.primaryDark,
                       ),
                     ),
                     const Gap(12),
@@ -191,7 +97,7 @@ class MallDashboardPage extends StatelessWidget {
                           padding: EdgeInsets.symmetric(vertical: 32),
                           child: Text(
                             'Aucune commande reçue pour le moment.',
-                            style: TextStyle(color: Colors.grey),
+                            style: TextStyle(color: AppColors.textMuted),
                           ),
                         ),
                       )
@@ -265,7 +171,10 @@ class _StatCard extends StatelessWidget {
             ),
           ),
           const Gap(2),
-          Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+          ),
         ],
       ),
     );
@@ -284,9 +193,9 @@ class _OrderTile extends StatelessWidget {
       case 'LIVREE':
         return const Color(0xFF0A7A5A);
       case 'ANNULEE':
-        return Colors.red;
+        return AppColors.danger;
       default:
-        return Colors.grey;
+        return AppColors.textMuted;
     }
   }
 
@@ -329,12 +238,12 @@ class _OrderTile extends StatelessWidget {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: const Color(0xFF062A22).withValues(alpha: 0.08),
+                color: AppColors.primaryDark.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
                 Icons.shopping_bag_rounded,
-                color: Color(0xFF062A22),
+                color: AppColors.primaryDark,
                 size: 20,
               ),
             ),
@@ -348,13 +257,16 @@ class _OrderTile extends StatelessWidget {
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
-                      color: Color(0xFF062A22),
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   const Gap(2),
                   Text(
                     '#${order.id}',
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ],
               ),
@@ -367,7 +279,7 @@ class _OrderTile extends StatelessWidget {
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
-                    color: Color(0xFF062A22),
+                    color: AppColors.primaryDark,
                   ),
                 ),
                 const Gap(4),

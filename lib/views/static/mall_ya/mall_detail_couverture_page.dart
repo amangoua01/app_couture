@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/api/mall_api.dart';
 import 'package:ateliya/data/models/mall_slide.dart';
 import 'package:ateliya/tools/extensions/future.dart';
@@ -21,7 +22,7 @@ class MallDetailCouverturePage extends StatelessWidget {
       message: 'Voulez-vous vraiment supprimer ce slide ?',
       validText: 'Supprimer',
       cancelText: 'Annuler',
-      secondaryColor: Colors.red,
+      secondaryColor: AppColors.danger,
     );
     if (confirm != true) return;
     final res = await MallApi().deleteSlide(slide.id).load();
@@ -51,7 +52,7 @@ class MallDetailCouverturePage extends StatelessWidget {
     final fmt = NumberFormat('#,###', 'fr_FR');
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.scaffoldBg,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -60,10 +61,12 @@ class MallDetailCouverturePage extends StatelessWidget {
             collapsedHeight: 80,
             pinned: true,
             automaticallyImplyLeading: false,
-            backgroundColor: const Color(0xFF062A22),
+            backgroundColor: AppColors.primaryDark,
             flexibleSpace: FlexibleSpaceBar(
               collapseMode: CollapseMode.parallax,
-              background:
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
                   imageUrl != null
                       ? Image.network(
                         imageUrl,
@@ -71,6 +74,17 @@ class MallDetailCouverturePage extends StatelessWidget {
                         errorBuilder: (_, __, ___) => _photoPlaceholder(),
                       )
                       : _photoPlaceholder(),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.center,
+                        colors: [Color(0x66000000), Color(0x00000000)],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             leading: Padding(
               padding: const EdgeInsets.all(8),
@@ -122,7 +136,7 @@ class MallDetailCouverturePage extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE65100),
+                              color: AppColors.secondary,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -141,7 +155,7 @@ class MallDetailCouverturePage extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF062A22),
+                            color: AppColors.primaryDark,
                           ),
                         ),
                         if (slide.price != null) ...[
@@ -151,7 +165,7 @@ class MallDetailCouverturePage extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFFE65100),
+                              color: AppColors.secondary,
                             ),
                           ),
                         ],
@@ -185,7 +199,7 @@ class MallDetailCouverturePage extends StatelessWidget {
                         child: _ActionButton(
                           icon: Icons.edit_rounded,
                           label: 'Modifier',
-                          color: const Color(0xFF062A22),
+                          color: AppColors.primaryDark,
                           onTap: () => _edit(context),
                         ),
                       ),
@@ -194,7 +208,7 @@ class MallDetailCouverturePage extends StatelessWidget {
                         child: _ActionButton(
                           icon: Icons.delete_rounded,
                           label: 'Supprimer',
-                          color: Colors.red,
+                          color: AppColors.danger,
                           onTap: _delete,
                         ),
                       ),
@@ -212,7 +226,7 @@ class MallDetailCouverturePage extends StatelessWidget {
   Widget _photoPlaceholder() => Container(
     color: const Color(0xFFFBE9E7),
     child: const Center(
-      child: Icon(Icons.panorama_rounded, color: Color(0xFFE65100), size: 80),
+      child: Icon(Icons.panorama_rounded, color: AppColors.secondary, size: 80),
     ),
   );
 }
@@ -238,10 +252,10 @@ class _InfoRow extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(7),
           decoration: BoxDecoration(
-            color: const Color(0xFF062A22).withValues(alpha: 0.07),
+            color: AppColors.primaryDark.withValues(alpha: 0.07),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, size: 15, color: const Color(0xFF062A22)),
+          child: Icon(icon, size: 15, color: AppColors.primaryDark),
         ),
         const Gap(10),
         Expanded(
@@ -250,14 +264,17 @@ class _InfoRow extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(fontSize: 10, color: Colors.grey),
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: AppColors.textMuted,
+                ),
               ),
               Text(
                 value,
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF062A22),
+                  color: AppColors.primaryDark,
                 ),
               ),
             ],
@@ -359,12 +376,12 @@ class _SlideFormSheet extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE65100).withValues(alpha: 0.1),
+                        color: AppColors.secondary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.edit_rounded,
-                        color: Color(0xFFE65100),
+                        color: AppColors.secondary,
                         size: 18,
                       ),
                     ),
@@ -374,7 +391,7 @@ class _SlideFormSheet extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF062A22),
+                        color: AppColors.primaryDark,
                       ),
                     ),
                   ],
@@ -427,7 +444,7 @@ class _SlideFormSheet extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE65100),
+                      color: AppColors.secondary,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Row(
