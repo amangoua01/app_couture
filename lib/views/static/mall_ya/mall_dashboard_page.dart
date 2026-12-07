@@ -262,7 +262,7 @@ class _OrderTile extends StatelessWidget {
                   ),
                   const Gap(2),
                   Text(
-                    '#${order.id}',
+                    '${order.lignes.length} article${order.lignes.length > 1 ? 's' : ''}',
                     style: const TextStyle(
                       fontSize: 11,
                       color: AppColors.textMuted,

@@ -28,8 +28,7 @@ class MesCommandesPage extends StatelessWidget {
                 title: 'Mes commandes',
                 subtitle: 'Historique de vos achats sur le Mall.',
                 pillIcon: Icons.shopping_bag_rounded,
-                pillText:
-                    '${ctl.commandes.length} commande${ctl.commandes.length > 1 ? 's' : ''}',
+                pillText: '${ctl.commandes.length}',
               ),
               if (ctl.loading)
                 const SliverFillRemaining(child: _CommandesSkeleton())

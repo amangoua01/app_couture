@@ -27,8 +27,7 @@ class MallCouverturesPage extends StatelessWidget {
                 title: 'Couvertures boutique',
                 subtitle: 'Gérez les bannières de votre vitrine.',
                 pillIcon: Icons.panorama_rounded,
-                pillText:
-                    '${ctl.slides.length} slide${ctl.slides.length > 1 ? 's' : ''}',
+                pillText: '${ctl.slides.length}',
               ),
               ctl.loading
                   ? const SliverFillRemaining(

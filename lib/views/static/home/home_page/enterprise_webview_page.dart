@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/constants/app_icons.dart';
 import 'package:ateliya/tools/services/mall_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// Vitrine en ligne de l'entreprise, affichée dans l'application.
@@ -37,6 +39,10 @@ class _EnterpriseWebViewPageState extends State<EnterpriseWebViewPage> {
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.white)
+      // La vitrine n'a pas l'API de partage du navigateur dans cette vue : elle envoie son
+      // message ici, et c'est la feuille de partage du téléphone (WhatsApp, Quick Share…)
+      // qui s'ouvre, comme pour n'importe quelle application.
+      ..addJavaScriptChannel('AteliyaShare', onMessageReceived: _partager)
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageStarted: (_) => setState(() {
@@ -58,6 +64,19 @@ class _EnterpriseWebViewPageState extends State<EnterpriseWebViewPage> {
       );
     MallService.warmUp(_code);
     _load();
+  }
+
+  void _partager(JavaScriptMessage message) {
+    try {
+      final data = jsonDecode(message.message) as Map<String, dynamic>;
+      final url = (data['url'] as String?)?.trim() ?? '';
+      var texte = (data['text'] as String?)?.trim() ?? '';
+      if (url.isNotEmpty && !texte.contains(url)) texte = '$texte\n$url';
+      if (texte.isEmpty) return;
+      Share.share(texte, subject: data['title'] as String?);
+    } catch (_) {
+      // Message illisible : rien à partager.
+    }
   }
 
   void _load() {

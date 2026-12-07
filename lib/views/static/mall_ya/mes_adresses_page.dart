@@ -36,8 +36,7 @@ class MesAdressesPage extends StatelessWidget {
                 title: 'Mes adresses',
                 subtitle: 'Vos adresses de livraison enregistrées.',
                 pillIcon: Icons.place_rounded,
-                pillText:
-                    '${ctl.adresses.length} adresse${ctl.adresses.length > 1 ? 's' : ''}',
+                pillText: '${ctl.adresses.length}',
               ),
               if (ctl.adresses.isEmpty)
                 const SliverFillRemaining(

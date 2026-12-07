@@ -14,12 +14,21 @@ class SwipeTabs<T> extends StatefulWidget {
   final ValueChanged<T> onChanged;
   final Widget child;
 
+  /// `false` : le contenu change net, sans fondu ni glissement.
+  final bool animated;
+
+  /// Transition douce : seul le nouveau contenu apparaît (léger glissement +
+  /// fondu rapide), l'ancien disparaît tout de suite — pas de superposition.
+  final bool soft;
+
   const SwipeTabs({
     super.key,
     required this.values,
     required this.selection,
     required this.onChanged,
     required this.child,
+    this.animated = true,
+    this.soft = false,
   });
 
   @override
@@ -59,11 +68,27 @@ class _SwipeTabsState<T> extends State<SwipeTabs<T>> {
       behavior: HitTestBehavior.translucent,
       onHorizontalDragEnd: _onDragEnd,
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 260),
+        duration:
+            !widget.animated
+                ? Duration.zero
+                : Duration(milliseconds: widget.soft ? 200 : 260),
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeInCubic,
         transitionBuilder: (child, animation) {
           final entrant = child.key == currentKey;
+          if (widget.soft) {
+            if (!entrant) return const SizedBox.shrink();
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: Offset(0.07 * _direction, 0),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            );
+          }
           final decalage = 0.16 * _direction;
           return FadeTransition(
             opacity: animation,

@@ -101,7 +101,7 @@ class MallDetailCommandePage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Commande #${order.id}',
+              'Détail de la commande',
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,

@@ -25,8 +25,7 @@ class MesFavorisPage extends StatelessWidget {
                 title: 'Mes favoris',
                 subtitle: 'Vos modèles préférés en un coup d\'œil',
                 pillIcon: Icons.favorite_rounded,
-                pillText:
-                    '${ctl.favoris.length} favori${ctl.favoris.length > 1 ? 's' : ''}',
+                pillText: '${ctl.favoris.length}',
               ),
               ctl.favoris.isEmpty
                   ? const SliverFillRemaining(
