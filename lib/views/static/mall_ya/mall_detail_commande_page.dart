@@ -12,12 +12,13 @@ class MallDetailCommandePage extends StatelessWidget {
   final VoidCallback? onValider;
   final VoidCallback? onInvalider;
   final bool showActions;
-  const MallDetailCommandePage(
-      {super.key,
-      required this.order,
-      this.onValider,
-      this.onInvalider,
-      this.showActions = true});
+  const MallDetailCommandePage({
+    super.key,
+    required this.order,
+    this.onValider,
+    this.onInvalider,
+    this.showActions = true,
+  });
 
   Color get _statusColor {
     switch (order.statut) {
@@ -26,11 +27,11 @@ class MallDetailCommandePage extends StatelessWidget {
       case 'VALIDEE':
         return const Color(0xFF0A7A5A);
       case 'LIVREE':
-        return const Color(0xFF1565C0);
+        return AppColors.primary;
       case 'ANNULEE':
-        return Colors.red;
+        return AppColors.danger;
       default:
-        return Colors.grey;
+        return AppColors.textMuted;
     }
   }
 
@@ -84,20 +85,23 @@ class MallDetailCommandePage extends StatelessWidget {
     final total = int.tryParse(order.montantTotal) ?? 0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.scaffoldBg,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Get.back(),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.white, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+            size: 20,
+          ),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Commande #${order.id}',
+              'Détail de la commande',
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -130,11 +134,14 @@ class MallDetailCommandePage extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF062A22).withValues(alpha: 0.07),
+                        color: AppColors.primaryDark.withValues(alpha: 0.07),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.storefront_rounded,
-                          size: 15, color: Color(0xFF062A22)),
+                      child: const Icon(
+                        Icons.storefront_rounded,
+                        size: 15,
+                        color: AppColors.primaryDark,
+                      ),
                     ),
                     const Gap(10),
                     Expanded(
@@ -143,13 +150,15 @@ class MallDetailCommandePage extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF062A22),
+                          color: AppColors.primaryDark,
                         ),
                       ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: _statusColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
@@ -188,16 +197,17 @@ class MallDetailCommandePage extends StatelessWidget {
           _SectionCard(
             title: 'Articles commandés',
             child: Column(
-              children: order.lignes
-                  .map((ligne) => _LigneTile(ligne: ligne, fmt: fmt))
-                  .toList(),
+              children:
+                  order.lignes
+                      .map((ligne) => _LigneTile(ligne: ligne, fmt: fmt))
+                      .toList(),
             ),
           ),
           const Gap(14),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF062A22),
+              color: AppColors.primaryDark,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -230,15 +240,20 @@ class MallDetailCommandePage extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: _confirmValider,
                     icon: const Icon(Icons.check_circle_rounded, size: 16),
-                    label: const Text('Valider',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 13)),
+                    label: const Text(
+                      'Valider',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0A7A5A),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 ),
@@ -247,15 +262,20 @@ class MallDetailCommandePage extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: _confirmInvalider,
                     icon: const Icon(Icons.cancel_rounded, size: 16),
-                    label: const Text('Invalider',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 13)),
+                    label: const Text(
+                      'Invalider',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red.shade700,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 ),
@@ -296,7 +316,7 @@ class _SectionCard extends StatelessWidget {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF062A22),
+              color: AppColors.primaryDark,
             ),
           ),
           const Gap(12),
@@ -311,8 +331,11 @@ class _InfoRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  const _InfoRow(
-      {required this.icon, required this.label, required this.value});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -321,22 +344,27 @@ class _InfoRow extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(7),
           decoration: BoxDecoration(
-            color: const Color(0xFF062A22).withValues(alpha: 0.07),
+            color: AppColors.primaryDark.withValues(alpha: 0.07),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, size: 15, color: const Color(0xFF062A22)),
+          child: Icon(icon, size: 15, color: AppColors.primaryDark),
         ),
         const Gap(10),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label,
-                style: const TextStyle(fontSize: 10, color: Colors.grey)),
-            Text(value,
-                style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF062A22))),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+            ),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primaryDark,
+              ),
+            ),
           ],
         ),
       ],
@@ -360,15 +388,16 @@ class _LigneTile extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: imageUrl != null
-                ? Image.network(
-                    imageUrl,
-                    width: 52,
-                    height: 52,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _placeholder(),
-                  )
-                : _placeholder(),
+            child:
+                imageUrl != null
+                    ? Image.network(
+                      imageUrl,
+                      width: 52,
+                      height: 52,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _placeholder(),
+                    )
+                    : _placeholder(),
           ),
           const Gap(12),
           Expanded(
@@ -380,18 +409,24 @@ class _LigneTile extends StatelessWidget {
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
-                    color: Color(0xFF062A22),
+                    color: AppColors.primaryDark,
                   ),
                 ),
                 const Gap(2),
                 Text(
                   ligne.boutiqueLibelle,
-                  style: const TextStyle(fontSize: 11, color: Colors.grey),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textMuted,
+                  ),
                 ),
                 const Gap(2),
                 Text(
                   'Qté : ${ligne.quantite}  ×  ${fmt.format(int.tryParse(ligne.prixUnitaire) ?? 0)} F',
-                  style: const TextStyle(fontSize: 11, color: Colors.grey),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ],
             ),
@@ -401,7 +436,7 @@ class _LigneTile extends StatelessWidget {
             style: const TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 13,
-              color: Color(0xFF062A22),
+              color: AppColors.primaryDark,
             ),
           ),
         ],
@@ -414,11 +449,14 @@ class _LigneTile extends StatelessWidget {
       width: 52,
       height: 52,
       decoration: BoxDecoration(
-        color: const Color(0xFF062A22).withValues(alpha: 0.07),
+        color: AppColors.primaryDark.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: const Icon(Icons.checkroom_rounded,
-          color: Color(0xFF062A22), size: 24),
+      child: const Icon(
+        Icons.checkroom_rounded,
+        color: AppColors.primaryDark,
+        size: 24,
+      ),
     );
   }
 }

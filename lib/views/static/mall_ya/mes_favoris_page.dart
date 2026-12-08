@@ -1,3 +1,5 @@
+import 'package:ateliya/tools/widgets/empty_page.dart';
+import 'package:ateliya/tools/widgets/mall_header.dart';
 import 'package:ateliya/data/models/mall_favori.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/views/controllers/mall_ya/mes_favoris_vctl.dart';
@@ -16,122 +18,43 @@ class MesFavorisPage extends StatelessWidget {
       init: MesFavorisVctl(),
       builder: (ctl) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F7FA),
+          backgroundColor: AppColors.scaffoldBg,
           body: CustomScrollView(
             slivers: [
-              SliverAppBar(
-                pinned: true,
-                expandedHeight: 150,
-                backgroundColor: const Color(0xFF062A22),
-                automaticallyImplyLeading: false,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius:
-                          BorderRadius.vertical(bottom: Radius.circular(32)),
-                    ),
-                    padding: EdgeInsets.fromLTRB(
-                        16, MediaQuery.of(context).padding.top + 56, 16, 20),
-                    child: const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Gap(12),
-                        Text(
-                          'Mes favoris',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            height: 1.2,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        Gap(6),
-                        Text(
-                          'Vos modèles préférés en un coup d\'œil',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white54,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                title: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Get.back(),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.15)),
-                        ),
-                        child: const Icon(Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white, size: 17),
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.15)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.favorite_rounded,
-                              color: Colors.white, size: 16),
-                          const Gap(6),
-                          Text(
-                            '${ctl.favoris.length} favori${ctl.favoris.length > 1 ? 's' : ''}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    const SizedBox(width: 40),
-                  ],
-                ),
+              MallHeader(
+                title: 'Mes favoris',
+                subtitle: 'Vos modèles préférés en un coup d\'œil',
+                pillIcon: Icons.favorite_rounded,
+                pillText: '${ctl.favoris.length}',
               ),
               ctl.favoris.isEmpty
                   ? const SliverFillRemaining(
-                      child: Center(
-                        child: Text(
-                          'Aucun favori enregistré.',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      ),
-                    )
+                    child: EmptyPage(
+                      icon: Icons.favorite_border_rounded,
+                      title: 'Aucun favori',
+                      subtitle:
+                          'Les modèles que vous aimez sur le Mall apparaîtront ici.',
+                    ),
+                  )
                   : SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (_, i) => Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: _FavoriTile(
-                              item: ctl.favoris[i],
-                              onTap: () => Get.to(() =>
-                                  FavoriDetailPage(favori: ctl.favoris[i])),
-                            ),
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (_, i) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _FavoriTile(
+                            item: ctl.favoris[i],
+                            onTap:
+                                () => Get.to(
+                                  () =>
+                                      FavoriDetailPage(favori: ctl.favoris[i]),
+                                ),
                           ),
-                          childCount: ctl.favoris.length,
                         ),
+                        childCount: ctl.favoris.length,
                       ),
                     ),
+                  ),
             ],
           ),
         );
@@ -171,16 +94,24 @@ class _FavoriTile extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: photoUrl != null
-                  ? Image.network(photoUrl,
-                      width: 64, height: 64, fit: BoxFit.cover)
-                  : Container(
-                      width: 64,
-                      height: 64,
-                      color: const Color(0xFFE8F5E9),
-                      child: const Icon(Icons.checkroom_rounded,
-                          color: Color(0xFF062A22), size: 28),
-                    ),
+              child:
+                  photoUrl != null
+                      ? Image.network(
+                        photoUrl,
+                        width: 64,
+                        height: 64,
+                        fit: BoxFit.cover,
+                      )
+                      : Container(
+                        width: 64,
+                        height: 64,
+                        color: AppColors.scaffoldBg,
+                        child: const Icon(
+                          Icons.checkroom_rounded,
+                          color: AppColors.primaryDark,
+                          size: 28,
+                        ),
+                      ),
             ),
             const Gap(12),
             Expanded(
@@ -192,20 +123,25 @@ class _FavoriTile extends StatelessWidget {
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
-                      color: Color(0xFF062A22),
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   if (mb?.boutique != null) ...[
                     const Gap(2),
                     Text(
                       mb!.boutique!.libelle,
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                      ),
                     ),
                     if (mb.boutique!.situation.isNotEmpty)
                       Text(
                         mb.boutique!.situation,
-                        style:
-                            const TextStyle(fontSize: 11, color: Colors.grey),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textMuted,
+                        ),
                       ),
                   ],
                   const Gap(4),
@@ -214,14 +150,17 @@ class _FavoriTile extends StatelessWidget {
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 13,
-                      color: Color(0xFFC2185B),
+                      color: AppColors.secondary,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded,
-                color: Colors.grey, size: 20),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.textMuted,
+              size: 20,
+            ),
           ],
         ),
       ),

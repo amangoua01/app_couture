@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
-/// Bandeau discret signalant que l'abonnement n'est plus actif.
+/// Bandeau d'alerte bien visible signalant que l'abonnement est expiré.
 ///
-/// Remplace l'ancien écran bloquant : l'utilisateur garde l'accès à ses
-/// données en lecture, le serveur refusant déjà les actions d'écriture avec
-/// son propre message.
+/// L'utilisateur garde l'accès à ses données en lecture (le serveur refuse
+/// les actions d'écriture), mais doit comprendre clairement ce qui se passe et
+/// comment y remédier : message explicite et bouton de renouvellement.
 class SubscriptionBanner extends StatelessWidget {
   /// N'affiche rien tant que l'abonnement est valide.
   final bool visible;
@@ -31,72 +31,121 @@ class SubscriptionBanner extends StatelessWidget {
 
     return Container(
       margin: margin,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.secondary.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.35)),
+        gradient: const LinearGradient(
+          colors: [AppColors.danger, Color(0xFF991B1B)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.danger.withValues(alpha: 0.3),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: canManage ? () => Get.to(() => const ForfaitListPage()) : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.info_outline_rounded,
-                  color: AppColors.secondary,
-                  size: 20,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  shape: BoxShape.circle,
                 ),
-                const Gap(10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "Abonnement expiré",
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13.5,
-                          color: Color(0xFF111827),
-                        ),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
+              const Gap(12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Votre abonnement a expiré",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                        color: Colors.white,
+                        height: 1.2,
                       ),
-                      const Gap(2),
-                      Text(
-                        canManage
-                            ? "Renouvelez pour retrouver toutes les fonctionnalités."
-                            : "Contactez votre administrateur pour le renouveler.",
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: Colors.grey[700],
-                          height: 1.3,
-                        ),
+                    ),
+                    Gap(4),
+                    Text(
+                      "Vous pouvez consulter vos données, mais vous ne pouvez plus "
+                      "enregistrer de ventes, de commandes ni d'autres opérations "
+                      "tant que l'abonnement n'est pas renouvelé.",
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Colors.white,
+                        height: 1.4,
                       ),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const Gap(14),
+          if (canManage)
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: FilledButton.icon(
+                onPressed: () => Get.to(() => const ForfaitListPage()),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppColors.danger,
+                  shape: const StadiumBorder(),
+                  textStyle: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                if (canManage) ...[
-                  const Gap(8),
-                  const Text(
-                    "Renouveler",
-                    style: TextStyle(
-                      color: AppColors.secondary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12.5,
+                icon: const Icon(Icons.autorenew_rounded, size: 20),
+                label: const Text("Renouveler mon abonnement"),
+              ),
+            )
+          else
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                children: [
+                  Icon(
+                    Icons.support_agent_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                  Gap(8),
+                  Expanded(
+                    child: Text(
+                      "Contactez l'administrateur de votre entreprise pour le renouveler.",
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.secondary,
-                    size: 20,
-                  ),
                 ],
-              ],
+              ),
             ),
-          ),
-        ),
+        ],
       ),
     );
   }

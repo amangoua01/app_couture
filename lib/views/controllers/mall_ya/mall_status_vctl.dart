@@ -70,10 +70,15 @@ class MallStatusVctl extends AuthViewController {
       CSnackbar.show(message: 'Veuillez sélectionner un fichier');
       return;
     }
-    final res = await _api
-        .createStatut(entrepriseId, selectedType, contenuCtl.text,
-            fichier: fichier)
-        .load();
+    final res =
+        await _api
+            .createStatut(
+              entrepriseId,
+              selectedType,
+              contenuCtl.text,
+              fichier: fichier,
+            )
+            .load();
     if (res.status) {
       CSnackbar.show(message: 'Statut publié avec succès', isSuccess: true);
       clearForm();

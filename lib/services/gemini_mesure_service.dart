@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:ateliya/tools/constants/env.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -20,6 +21,26 @@ class GeminiMesureService {
 
   static const _requestTimeout = Duration(seconds: 10);
 
+  /// Pourquoi la dernière extraction a échoué (clé refusée, réseau, quota…),
+  /// en français et prêt à afficher. `null` si l'appel a abouti : un résultat
+  /// vide veut alors dire que l'IA n'a rien compris au texte dicté.
+  String? lastFailureMessage;
+
+  void _fail(String message) => lastFailureMessage ??= message;
+
+  String _messageForStatus(int status) {
+    if (status == 401 || status == 403) {
+      return "L'assistant IA a refusé l'accès (clé invalide ou non configurée dans cette version de l'application).";
+    }
+    if (status == 429) {
+      return "L'assistant IA reçoit trop de demandes. Réessayez dans un instant.";
+    }
+    if (status >= 500) {
+      return "Le service de l'assistant IA est momentanément indisponible. Réessayez dans un instant.";
+    }
+    return "L'assistant IA a rejeté la demande (code $status).";
+  }
+
   /// Les modèles sont interrogés en parallèle (voir
   /// [GeminiAssistantService]) : le premier à répondre avec un résultat
   /// exploitable l'emporte, au lieu d'attendre l'échec du premier avant de
@@ -28,7 +49,14 @@ class GeminiMesureService {
     String userQuery, {
     List<String>? expectedCategories,
   }) async {
+    lastFailureMessage = null;
     if (userQuery.trim().isEmpty) return null;
+    if (Env.geminiApiKey.isEmpty) {
+      _fail(
+        "La clé de l'assistant IA n'est pas configurée dans cette version de l'application.",
+      );
+      return null;
+    }
 
     String categoriesInstruction = "";
     if (expectedCategories != null && expectedCategories.isNotEmpty) {
@@ -120,9 +148,21 @@ Renvoie STRICTEMENT un objet JSON (sans bloc markdown) avec:
         }
       } else {
         debugPrint('Gemini API ($model) status: ${response.statusCode}');
+        _fail(_messageForStatus(response.statusCode));
       }
+    } on TimeoutException catch (e) {
+      debugPrint('Gemini API timeout ($model): $e');
+      _fail(
+        "L'assistant IA ne répond pas. Vérifiez votre connexion et réessayez.",
+      );
+    } on SocketException catch (e) {
+      debugPrint('Gemini API réseau ($model): $e');
+      _fail(
+        "Pas de connexion internet : impossible de joindre l'assistant IA.",
+      );
     } catch (e) {
       debugPrint('Gemini API error ($model): $e');
+      _fail("La réponse de l'assistant IA n'a pas pu être lue. Réessayez.");
     }
     return null;
   }

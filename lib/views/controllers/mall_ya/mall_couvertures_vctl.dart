@@ -83,12 +83,12 @@ class MallCouverturesVctl extends AuthViewController {
   }
 
   Map<String, dynamic> _buildBody() => {
-        'title': titleCtl.text,
-        'subtitle': subtitleCtl.text,
-        'description': descriptionCtl.text,
-        'badgeText': badgeCtl.text,
-        if (priceCtl.text.isNotEmpty) 'price': int.tryParse(priceCtl.text),
-      };
+    'title': titleCtl.text,
+    'subtitle': subtitleCtl.text,
+    'description': descriptionCtl.text,
+    'badgeText': badgeCtl.text,
+    if (priceCtl.text.isNotEmpty) 'price': int.tryParse(priceCtl.text),
+  };
 
   Future<void> createSlide() async {
     final res = await _api.createSlide(_buildBody(), image: imageFile).load();

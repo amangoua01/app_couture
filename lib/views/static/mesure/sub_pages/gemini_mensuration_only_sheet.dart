@@ -105,7 +105,8 @@ class _GeminiMensurationOnlySheetState
         if (mounted) {
           setState(() {
             _isListening = false;
-            if (errorMsg == 'error_speech_timeout' || errorMsg == 'error_no_match') {
+            if (errorMsg == 'error_speech_timeout' ||
+                errorMsg == 'error_no_match') {
               if (_locked) {
                 _committedText = _textController.text;
                 _pausedWhileLocked = true;
@@ -204,7 +205,11 @@ class _GeminiMensurationOnlySheetState
 
       if (result == null ||
           result.typeMesureDto?.mensurations.isEmpty == true) {
-        CMessageDialog.show(message: "Aucune mesure n'a pu être extraite.");
+        CMessageDialog.show(
+          message:
+              _geminiService.lastFailureMessage ??
+              "Aucune mesure n'a pu être extraite. Précisez le vêtement et les mesures, par exemple : « Pantalon taille 42, longueur 105 ».",
+        );
         return;
       }
 
@@ -266,9 +271,10 @@ class _GeminiMensurationOnlySheetState
                 color: const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: (_isListening || _locked)
-                      ? AppColors.secondary
-                      : Colors.grey.shade200,
+                  color:
+                      (_isListening || _locked)
+                          ? AppColors.secondary
+                          : Colors.grey.shade200,
                   width: (_isListening || _locked) ? 2 : 1,
                 ),
               ),

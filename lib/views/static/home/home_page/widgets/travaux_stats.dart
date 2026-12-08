@@ -85,7 +85,7 @@ class _CarteEnCours extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                     height: 1.15,
-                    color: AppColors.primary,
+                    color: Color.fromARGB(255, 249, 249, 249),
                   ),
                 ),
               ),
@@ -120,7 +120,7 @@ class _CarteEnCours extends StatelessWidget {
             style: TextStyle(
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
-              color: AppColors.primary.withValues(alpha: 0.75),
+              color: const Color.fromARGB(255, 255, 255, 255).withValues(alpha: 0.75),
             ),
           ),
         ],

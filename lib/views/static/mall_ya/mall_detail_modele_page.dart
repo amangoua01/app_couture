@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/api/mall_api.dart';
 import 'package:ateliya/data/models/mall_modele_boutique.dart';
 import 'package:ateliya/tools/extensions/future.dart';
@@ -19,7 +20,7 @@ class MallDetailModelePage extends StatelessWidget {
       message: 'Voulez-vous vraiment supprimer ce modèle du mall ?',
       validText: 'Supprimer',
       cancelText: 'Annuler',
-      secondaryColor: Colors.red,
+      secondaryColor: AppColors.danger,
     );
     if (confirm != true) return;
     final res = await MallApi().deleteModele(item.id).load();
@@ -38,17 +39,19 @@ class MallDetailModelePage extends StatelessWidget {
     final fmt = NumberFormat('#,###', 'fr_FR');
     final promo = item.activePromo;
     final nouveau = item.activeNouveau;
-    final prixPromo = promo?.prixPromotion != null
-        ? double.tryParse(promo!.prixPromotion!)
-        : null;
-    final prixNouv = nouveau?.prixNouveau != null
-        ? double.tryParse(nouveau!.prixNouveau!)
-        : null;
+    final prixPromo =
+        promo?.prixPromotion != null
+            ? double.tryParse(promo!.prixPromotion!)
+            : null;
+    final prixNouv =
+        nouveau?.prixNouveau != null
+            ? double.tryParse(nouveau!.prixNouveau!)
+            : null;
     final prixUnite =
         promo?.prixUnite != null ? double.tryParse(promo!.prixUnite!) : null;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.scaffoldBg,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -57,16 +60,31 @@ class MallDetailModelePage extends StatelessWidget {
             collapsedHeight: 80,
             pinned: true,
             automaticallyImplyLeading: false,
-            backgroundColor: const Color(0xFF062A22),
+            backgroundColor: AppColors.primaryDark,
             flexibleSpace: FlexibleSpaceBar(
               collapseMode: CollapseMode.parallax,
-              background: photoUrl != null
-                  ? Image.network(
-                      photoUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _photoPlaceholder(),
-                    )
-                  : _photoPlaceholder(),
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  photoUrl != null
+                      ? Image.network(
+                        photoUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => _photoPlaceholder(),
+                      )
+                      : _photoPlaceholder(),
+                  // Voile haut : garde le bouton retour lisible sur toute photo.
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.center,
+                        colors: [Color(0x66000000), Color(0x00000000)],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             leading: Padding(
               padding: const EdgeInsets.all(8),
@@ -79,8 +97,11 @@ class MallDetailModelePage extends StatelessWidget {
                     color: Colors.black.withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white, size: 17),
+                  child: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: Colors.white,
+                    size: 17,
+                  ),
                 ),
               ),
             ),
@@ -112,7 +133,7 @@ class MallDetailModelePage extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF062A22),
+                            color: AppColors.primaryDark,
                           ),
                         ),
                         const Gap(8),
@@ -127,15 +148,19 @@ class MallDetailModelePage extends StatelessWidget {
                               children: [
                                 if (item.isNouveaute)
                                   const _Badge(
-                                      label: 'Nouveau',
-                                      color: Color(0xFF1565C0)),
+                                    label: 'Nouveau',
+                                    color: AppColors.primary,
+                                  ),
                                 if (item.isPromotion)
                                   const _Badge(
-                                      label: 'Promo', color: Color(0xFFC2185B)),
+                                    label: 'Promo',
+                                    color: AppColors.secondary,
+                                  ),
                                 if (item.isSurMesure == true)
                                   const _Badge(
-                                      label: 'Sur mesure',
-                                      color: Color(0xFF6A1B9A)),
+                                    label: 'Sur mesure',
+                                    color: AppColors.green,
+                                  ),
                               ],
                             ),
                           ),
@@ -146,7 +171,7 @@ class MallDetailModelePage extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: Colors.grey,
+                              color: AppColors.textMuted,
                               decoration: TextDecoration.lineThrough,
                             ),
                           ),
@@ -158,29 +183,35 @@ class MallDetailModelePage extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFFC2185B),
+                              color: AppColors.secondary,
                             ),
                           ),
                           if (prixUnite != null)
                             Text(
                               '${fmt.format(prixUnite)} FCFA / unité',
                               style: const TextStyle(
-                                  fontSize: 12, color: Colors.grey),
+                                fontSize: 12,
+                                color: AppColors.textMuted,
+                              ),
                             ),
                           if (promo?.dateFinPromotion != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 4),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.timer_outlined,
-                                      size: 13, color: Color(0xFFC2185B)),
+                                  const Icon(
+                                    Icons.timer_outlined,
+                                    size: 13,
+                                    color: AppColors.secondary,
+                                  ),
                                   const Gap(4),
                                   Text(
                                     'Fin : ${_formatDate(promo!.dateFinPromotion!)}',
                                     style: const TextStyle(
-                                        fontSize: 11,
-                                        color: Color(0xFFC2185B),
-                                        fontWeight: FontWeight.w600),
+                                      fontSize: 11,
+                                      color: AppColors.secondary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -192,7 +223,7 @@ class MallDetailModelePage extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF1565C0),
+                              color: AppColors.primary,
                             ),
                           ),
                         ] else
@@ -201,7 +232,7 @@ class MallDetailModelePage extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFFC2185B),
+                              color: AppColors.secondary,
                             ),
                           ),
                         if (item.boutique != null) ...[
@@ -222,18 +253,41 @@ class MallDetailModelePage extends StatelessWidget {
                             ),
                           ],
                         ],
+                        if (item.taille != null) ...[
+                          const Gap(10),
+                          _InfoRow(
+                            icon: Icons.straighten_rounded,
+                            label: 'Taille',
+                            value: item.taille!,
+                          ),
+                        ],
+                        if (item.quantite != null) ...[
+                          const Gap(10),
+                          _InfoRow(
+                            icon: Icons.inventory_2_outlined,
+                            label: 'Stock',
+                            value:
+                                item.quantite! > 0
+                                    ? '${item.quantite} disponible${item.quantite! > 1 ? 's' : ''}'
+                                    : 'Rupture de stock',
+                            valueColor:
+                                item.quantite! > 0 ? null : AppColors.danger,
+                          ),
+                        ],
                         const Gap(12),
                         const Divider(height: 1),
                         const Gap(12),
                         _InfoRow(
-                          icon: item.isActive
-                              ? Icons.check_circle_rounded
-                              : Icons.cancel_rounded,
+                          icon:
+                              item.isActive
+                                  ? Icons.check_circle_rounded
+                                  : Icons.cancel_rounded,
                           label: 'Statut',
                           value: item.isActive ? 'Actif' : 'Inactif',
-                          valueColor: item.isActive
-                              ? const Color(0xFF0A7A5A)
-                              : Colors.red,
+                          valueColor:
+                              item.isActive
+                                  ? const Color(0xFF0A7A5A)
+                                  : AppColors.danger,
                         ),
                       ],
                     ),
@@ -245,9 +299,11 @@ class MallDetailModelePage extends StatelessWidget {
                         child: _ActionButton(
                           icon: Icons.edit_rounded,
                           label: 'Modifier',
-                          color: const Color(0xFF062A22),
-                          onTap: () =>
-                              Get.to(() => MallEditionModelePage(item: item)),
+                          color: AppColors.primary,
+                          onTap:
+                              () => Get.to(
+                                () => MallEditionModelePage(item: item),
+                              ),
                         ),
                       ),
                       const Gap(12),
@@ -255,7 +311,7 @@ class MallDetailModelePage extends StatelessWidget {
                         child: _ActionButton(
                           icon: Icons.delete_rounded,
                           label: 'Supprimer',
-                          color: Colors.red,
+                          color: AppColors.danger,
                           onTap: _delete,
                         ),
                       ),
@@ -271,12 +327,15 @@ class MallDetailModelePage extends StatelessWidget {
   }
 
   Widget _photoPlaceholder() => Container(
-        color: const Color(0xFFE8F5E9),
-        child: const Center(
-          child:
-              Icon(Icons.checkroom_rounded, color: Color(0xFF062A22), size: 80),
-        ),
-      );
+    color: AppColors.scaffoldBg,
+    child: const Center(
+      child: Icon(
+        Icons.checkroom_rounded,
+        color: AppColors.primaryDark,
+        size: 80,
+      ),
+    ),
+  );
 }
 
 class _Badge extends StatelessWidget {
@@ -292,9 +351,14 @@ class _Badge extends StatelessWidget {
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(label,
-          style: TextStyle(
-              fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
     );
   }
 }
@@ -327,23 +391,25 @@ class _InfoRow extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(7),
           decoration: BoxDecoration(
-            color: const Color(0xFF062A22).withValues(alpha: 0.07),
+            color: AppColors.primaryDark.withValues(alpha: 0.07),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, size: 15, color: const Color(0xFF062A22)),
+          child: Icon(icon, size: 15, color: AppColors.primaryDark),
         ),
         const Gap(10),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label,
-                style: const TextStyle(fontSize: 10, color: Colors.grey)),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
+            ),
             Text(
               value,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: valueColor ?? const Color(0xFF062A22),
+                color: valueColor ?? AppColors.primaryDark,
               ),
             ),
           ],

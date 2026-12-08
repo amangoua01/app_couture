@@ -20,9 +20,10 @@ class MallCommandesRecuesVctl extends AuthViewController {
 
   void setFiltre(String? statut) {
     selectedStatut = statut;
-    commandes = statut == null
-        ? List.from(_all)
-        : _all.where((c) => c.statut == statut).toList();
+    commandes =
+        statut == null
+            ? List.from(_all)
+            : _all.where((c) => c.statut == statut).toList();
     update();
   }
 
@@ -30,7 +31,9 @@ class MallCommandesRecuesVctl extends AuthViewController {
     final res = await _api.invaliderCommande(commandeId).load();
     if (res.status) {
       CSnackbar.show(
-          message: 'Commande invalidée avec succès', isSuccess: true);
+        message: 'Commande invalidée avec succès',
+        isSuccess: true,
+      );
       await loadData();
     } else {
       CSnackbar.show(message: res.message);

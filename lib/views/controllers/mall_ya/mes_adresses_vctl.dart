@@ -67,13 +67,15 @@ class MesAdressesVctl extends AuthViewController {
       'ville': villeCtl.text,
       'telephone': telCtl.text,
     };
-    final res = item == null
-        ? await _api.addAdresse(user.id!, body).load()
-        : await _api.updateAdresse(item.id, body).load();
+    final res =
+        item == null
+            ? await _api.addAdresse(user.id!, body).load()
+            : await _api.updateAdresse(item.id, body).load();
     if (res.status) {
       await CSnackbar.show(
-          message: item == null ? 'Adresse ajoutée' : 'Adresse modifiée',
-          isSuccess: true);
+        message: item == null ? 'Adresse ajoutée' : 'Adresse modifiée',
+        isSuccess: true,
+      );
       _clearForm();
       await _load();
     } else {
