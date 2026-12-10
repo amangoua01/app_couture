@@ -69,11 +69,20 @@ class HomePage extends StatelessWidget {
                       ),
                       if (ctl.user.isAdmin) ...[
                         const Gap(12),
-                        const AssistantEntryCard(),
-                        const Gap(12),
-                        MallEntryCard(
-                          code: ctl.user.entreprise?.codeMarchand,
-                          compact: true,
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const Expanded(child: AssistantEntryCard(tuile: true)),
+                              const Gap(12),
+                              Expanded(
+                                child: MallEntryCard(
+                                  code: ctl.user.entreprise?.codeMarchand,
+                                  tuile: true,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         SetupGuideCard(home: ctl),
                       ],

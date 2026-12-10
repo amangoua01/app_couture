@@ -102,7 +102,27 @@ class BoutiquePageVctl extends AuthViewController {
     }
   }
 
+  /// Dernière lecture réussie, et lecture en cours : évitent de refaire le même appel réseau à chaque passage
+  /// sur l'onglet, ou deux fois en même temps.
+  DateTime? _dernierSucces;
+  bool _lectureEnCours = false;
+  bool _perime = false;
+
+  /// Au-delà de ce délai, repasser sur l'onglet relit le stock.
+  static const _fraicheur = Duration(seconds: 20);
+
+  /// Le stock vient de changer (article ajouté, vente…) : le prochain passage sur l'onglet relit tout de suite.
+  void invalider() => _perime = true;
+
+  /// À l'ouverture de l'onglet : relit seulement si le stock a pu changer, sinon l'écran est déjà à jour.
+  Future<void> rafraichirSiPerime() async {
+    final recent = _dernierSucces != null && DateTime.now().difference(_dernierSucces!) < _fraicheur;
+    if (hasLoadedOnce && recent && !_perime) return;
+    await fetchData();
+  }
+
   Future<void> fetchData() async {
+    if (_lectureEnCours) return;
     final entite = getEntite();
 
     // L'entité active n'est pas toujours résolue au moment où la page s'ouvre.
@@ -140,9 +160,13 @@ class BoutiquePageVctl extends AuthViewController {
     isLoading = !hasLoadedOnce;
     update();
 
+    _lectureEnCours = true;
     final res = await api.getModeleBoutiqueByBoutiqueId(boutiqueId);
+    _lectureEnCours = false;
     isLoading = false;
     if (res.status) {
+      _dernierSucces = DateTime.now();
+      _perime = false;
       hasLoadedOnce = true;
       _allData = res.data!;
       _applyFilter();

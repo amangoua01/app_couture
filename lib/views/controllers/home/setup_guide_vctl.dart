@@ -18,6 +18,12 @@ import 'package:flutter/foundation.dart';
 class SetupGuideVctl extends AuthViewController {
   SetupFacts? facts;
   bool masque = false;
+
+  /// Toutes les étapes de cet espace ont été faites (état gardé sur l'appareil).
+  bool termine = false;
+
+  /// L'utilisateur a déjà répondu à la proposition de créer l'autre type d'espace.
+  bool propositionTraitee = false;
   bool _enCours = false;
 
   /// Espace pour lequel [facts] a été calculé (type:id).
@@ -30,6 +36,8 @@ class SetupGuideVctl extends AuthViewController {
 
   String get _cleCache => 'setup_guide.facts.${_cleEspace()}';
   String get _cleMasque => 'setup_guide.hidden.${_cleEspace()}';
+  String get _cleTermine => 'setup_guide.done.${_cleEspace()}';
+  String get _cleProposition => 'setup_guide.autre_espace.${user.entreprise?.id ?? 0}';
 
   @override
   void onReady() {
@@ -54,6 +62,8 @@ class SetupGuideVctl extends AuthViewController {
       _cle = cle;
       facts = null;
       masque = (await Cache.getBool(_cleMasque)) ?? false;
+      termine = (await Cache.getBool(_cleTermine)) ?? false;
+      propositionTraitee = (await Cache.getBool(_cleProposition)) ?? false;
       final brut = await Cache.getString(_cleCache);
       if (brut != null) {
         try {
@@ -72,17 +82,30 @@ class SetupGuideVctl extends AuthViewController {
       if (_cle != cle) return; // l'utilisateur a changé d'espace entre-temps
       facts = frais;
       await Cache.setString(_cleCache, jsonEncode(frais.toJson()));
-      if (buildSetupSteps(frais).termine) {
-        // Tout est fait : la carte n'a plus de raison d'être.
-        masque = true;
-        await Cache.setBool(_cleMasque, true);
-      }
+      if (buildSetupSteps(frais).termine) await terminer();
     } catch (e) {
       if (kDebugMode) debugPrint('SetupGuide: $e');
     } finally {
       _enCours = false;
       update();
     }
+  }
+
+  /// Tout est fait : la carte d'étapes n'a plus de raison d'être, et on peut proposer
+  /// à l'utilisateur de configurer aussi l'autre type d'espace.
+  Future<void> terminer() async {
+    masque = true;
+    termine = true;
+    await Cache.setBool(_cleMasque, true);
+    await Cache.setBool(_cleTermine, true);
+    update();
+  }
+
+  /// L'utilisateur a répondu (créé l'autre espace ou « Plus tard ») : on ne redemande pas.
+  Future<void> marquerPropositionTraitee() async {
+    propositionTraitee = true;
+    await Cache.setBool(_cleProposition, true);
+    update();
   }
 
   /// « Plus tard » : on ne remontre pas la carte avant une prochaine

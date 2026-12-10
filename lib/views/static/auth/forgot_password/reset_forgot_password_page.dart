@@ -1,3 +1,5 @@
+import 'package:ateliya/services/parcours_demarrage.dart';
+import 'package:ateliya/tools/widgets/sika_bulle.dart';
 import 'package:ateliya/tools/extensions/ternary_fn.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
 import 'package:ateliya/tools/widgets/inputs/c_text_form_field.dart';
@@ -24,6 +26,8 @@ class ResetForgotPasswordPage extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
+                  const SikaBulle(cle: 'mdp_nouveau', texte: Narration.nouveauMotDePasse),
+                  const SizedBox(height: 10),
                   CTextFormField(
                     controller: ctl.newPasswordCtl,
                     obscureText: ctl.passwordHide,

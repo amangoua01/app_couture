@@ -1,3 +1,4 @@
+import 'package:ateliya/services/voix_guide.dart';
 import 'package:ateliya/api/auth_api.dart';
 import 'package:ateliya/api/pays_api.dart';
 import 'package:ateliya/data/dto/user_register_dto.dart';
@@ -98,7 +99,8 @@ class RegisterPageVctl extends SessionManagerViewController {
           user = res.data!;
           Get.offAll(() => const HomeWindows());
         } else {
-          CMessageDialog.show(message: res.message);
+          VoixGuide.lireSiActive(res.message);
+        CMessageDialog.show(message: res.message);
         }
       }
     }

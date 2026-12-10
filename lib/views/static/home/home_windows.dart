@@ -73,10 +73,7 @@ class HomeWindows extends StatelessWidget {
             body: FonduIndexedStack(index: ctl.page, children: ctl.pages),
             bottomNavigationBar: FloatingNavBar(
               indexActif: indices.indexOf(ctl.page).clamp(0, indices.length - 1),
-              onChange: (i) {
-                ctl.page = indices[i];
-                ctl.update();
-              },
+              onChange: (i) => ctl.ouvrirPage(indices[i]),
               elements: elements,
             ),
           );

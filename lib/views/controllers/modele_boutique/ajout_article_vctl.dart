@@ -1,3 +1,4 @@
+import 'package:ateliya/views/controllers/home/boutique_page_vctl.dart';
 import 'package:ateliya/data/models/taille_standard.dart';
 import 'package:ateliya/services/tailles_selection.dart';
 import 'package:ateliya/api/modele_api.dart';
@@ -109,6 +110,7 @@ class AjoutArticleVctl extends AuthViewController {
       }
 
       nbAjoutes++;
+      if (Get.isRegistered<BoutiquePageVctl>()) Get.find<BoutiquePageVctl>().invalider();
       _modeleCree = null;
       if (encore) {
         _vider();

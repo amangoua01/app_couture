@@ -4,7 +4,11 @@ import 'package:ateliya/services/voix_guide.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/constants/app_icons.dart';
 import 'package:ateliya/tools/constants/env.dart';
+import 'package:ateliya/data/models/abstract/entite_entreprise.dart';
+import 'package:ateliya/tools/constants/entite_entreprise_type.dart';
 import 'package:ateliya/views/controllers/home/home_page_vctl.dart';
+import 'package:ateliya/views/static/ateliers/edition_atelier_page.dart';
+import 'package:ateliya/views/static/boutiques/edition_boutique_page.dart';
 import 'package:ateliya/views/controllers/home/setup_guide_vctl.dart';
 import 'package:ateliya/views/static/modele_boutique/ajout_article_page.dart';
 import 'package:ateliya/views/static/type_mesure/measure_starter_pack_page.dart';
@@ -52,10 +56,12 @@ class SetupGuideCard extends StatelessWidget {
       builder: (ctl) {
         WidgetsBinding.instance.addPostFrameCallback((_) => ctl.verifierEspace());
         final f = ctl.facts;
-        if (ctl.masque || f == null) return const SizedBox.shrink();
+        // Guide fini ou mis de côté (« Plus tard ») : place à la proposition de l'autre espace.
+        if (ctl.termine || ctl.masque) return _proposerAutreEspace(ctl);
+        if (f == null) return const SizedBox.shrink();
         final steps = buildSetupSteps(_avecAccueil(f));
         if (steps.termine) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => ctl.cacher());
+          WidgetsBinding.instance.addPostFrameCallback((_) => ctl.terminer());
           return const SizedBox.shrink();
         }
         final prochaine = steps.prochaine!;
@@ -165,10 +171,125 @@ class SetupGuideCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (_peutAjouterAutreEspace(ctl))
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => _creerAutreEspace(ctl, _atelierActif),
+                    icon: Icon(_atelierActif ? Icons.storefront_rounded : Icons.content_cut_rounded, size: 16),
+                    label: Text(_atelierActif ? 'Ajouter aussi une boutique' : 'Ajouter aussi un atelier'),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                      foregroundColor: AppColors.secondary,
+                    ),
+                  ),
+                ),
             ],
           ),
         );
       },
+    );
+  }
+
+  /// Configuration terminée : on propose de créer aussi l'autre type d'espace (atelier si c'est une
+  /// boutique, boutique si c'est un atelier). Une fois créé, on y bascule : son propre guide démarre.
+  bool get _atelierActif => home.getEntite().value.type == EntiteEntrepriseType.succursale;
+
+  /// Administrateur qui n'a pas encore l'autre type d'espace, et n'a pas dit « Plus tard ».
+  bool _peutAjouterAutreEspace(SetupGuideVctl ctl) {
+    final autreExiste = _atelierActif ? home.user.hasBoutique : home.user.hasSuccursale;
+    return home.user.isAdmin && !autreExiste && !ctl.propositionTraitee;
+  }
+
+  Widget _proposerAutreEspace(SetupGuideVctl ctl) {
+    final atelierActif = _atelierActif;
+    if (!_peutAjouterAutreEspace(ctl)) return const SizedBox.shrink();
+
+    final texte = atelierActif ? Narration.proposerBoutique : Narration.proposerAtelier;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => VoixGuide.dire(atelierActif ? 'proposer_boutique' : 'proposer_atelier', texte),
+    );
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.55)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  atelierActif ? 'Votre atelier est prêt 🎉' : 'Votre boutique est prête 🎉',
+                  style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppColors.primary),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Écouter Sika',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => VoixGuide.lire(texte),
+                icon: const Icon(Icons.volume_up_rounded, size: 22, color: AppColors.secondary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            atelierActif
+                ? 'Vous vendez aussi des articles ? Créez votre boutique, Sika vous guide pas à pas.'
+                : 'Vous cousez aussi sur mesure ? Créez votre atelier, Sika vous guide pas à pas.',
+            style: const TextStyle(fontSize: 13.5, height: 1.4, color: AppColors.textMuted),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => _creerAutreEspace(ctl, atelierActif),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.secondary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(46),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  child: Text(atelierActif ? 'Créer ma boutique' : 'Créer mon atelier', style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: ctl.marquerPropositionTraitee,
+                child: const Text('Plus tard', style: TextStyle(color: AppColors.textMuted)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _creerAutreEspace(SetupGuideVctl ctl, bool pourBoutique) async {
+    await VoixGuide.arreter();
+    final res = await Get.to(
+      () => pourBoutique ? const EditionBoutiquePage() : const EditionAtelierPage(),
+    );
+    if (res is! EntiteEntreprise) return;
+    if (pourBoutique) {
+      home.user.hasBoutique = true;
+    } else {
+      home.user.hasSuccursale = true;
+    }
+    await ctl.marquerPropositionTraitee();
+    home.setEntite(res);
+    home.update();
+    home.loadData();
+    final suite = pourBoutique ? SetupAction.article : SetupAction.mesures;
+    await VoixGuide.dire(
+      'etape_${suite.name}',
+      (pourBoutique ? Narration.boutiqueCreee : Narration.atelierCree) + Narration.etape(suite),
     );
   }
 

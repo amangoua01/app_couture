@@ -6,7 +6,10 @@ import 'package:ateliya/tools/extensions/types/string.dart';
 import 'package:ateliya/tools/services/app_review_service.dart';
 import 'package:ateliya/tools/services/notification_service.dart';
 import 'package:ateliya/views/controllers/abstract/auth_view_controller.dart';
+import 'package:ateliya/views/controllers/home/boutique_page_vctl.dart';
 import 'package:ateliya/views/static/home/home_page/home_page.dart';
+import 'package:ateliya/views/controllers/home/setup_guide_vctl.dart';
+import 'package:get/get.dart';
 import 'package:ateliya/views/static/home/sub_pages/setting_page.dart';
 import 'package:ateliya/views/static/home/sub_pages/statistique_page.dart';
 import 'package:ateliya/views/static/home/sub_pages/stats/page_boutique/boutique_page.dart';
@@ -27,6 +30,22 @@ class HomeWindowsVctl extends AuthViewController {
     SettingPage(),
     BoutiquePage(),
   ];
+
+  static const _pageBoutique = 4;
+
+  /// Change d'onglet. L'onglet Boutique reste en mémoire : sans ce rafraîchissement il gardait l'état
+  /// lu à son premier affichage (« Votre boutique est vide ») même après un article ajouté depuis l'accueil.
+  void ouvrirPage(int index) {
+    page = index;
+    update();
+    if (index == _pageBoutique && Get.isRegistered<BoutiquePageVctl>()) {
+      Get.find<BoutiquePageVctl>().rafraichirSiPerime();
+    }
+    // De retour à l'accueil, le guide « Pour bien démarrer » relit son avancement (article ajouté ailleurs…).
+    if (index == 0 && Get.isRegistered<SetupGuideVctl>()) {
+      Get.find<SetupGuideVctl>().charger();
+    }
+  }
 
   void onEntiteChanged() {
     final current = getEntite().value;

@@ -1,4 +1,6 @@
+import 'package:ateliya/api/entreprise_api.dart';
 import 'package:ateliya/data/models/abstract/entite_entreprise.dart';
+import 'package:ateliya/tools/constants/entite_entreprise_type.dart';
 import 'package:ateliya/services/parcours_demarrage.dart';
 import 'package:ateliya/services/setup_guide.dart';
 import 'package:ateliya/services/voix_guide.dart';
@@ -27,6 +29,12 @@ class _ParcoursDemarrageWidgetState extends State<ParcoursDemarrageWidget> {
   bool? _boutique;
   bool _voix = true;
 
+  /// Compte qui a déjà un espace : on ne refait pas l'accueil, on le fait simplement choisir.
+  bool get _retour => widget.ctl.user.hasBoutique || widget.ctl.user.hasSuccursale;
+
+  /// Espaces du compte ; `null` = en cours de lecture, vide = lecture impossible.
+  List<EntiteEntreprise>? _espaces;
+
   @override
   void initState() {
     super.initState();
@@ -34,9 +42,30 @@ class _ParcoursDemarrageWidgetState extends State<ParcoursDemarrageWidget> {
   }
 
   Future<void> _init() async {
+    if (_retour) {
+      await _chargerEspaces();
+      return;
+    }
     final active = await VoixGuide.active();
     if (mounted) setState(() => _voix = active);
     await VoixGuide.dire('accueil', Narration.accueil);
+  }
+
+  Future<void> _chargerEspaces() async {
+    final res = await EntrepriseApi().getEntrepriseEntities();
+    if (!mounted) return;
+    final liste = res.status
+        ? <EntiteEntreprise>[...res.data!.boutiques, ...res.data!.ateliers]
+        : <EntiteEntreprise>[];
+    setState(() => _espaces = liste);
+    // Un seul espace : inutile de demander, on l'ouvre.
+    if (liste.length == 1) _ouvrirEspace(liste.first);
+  }
+
+  void _ouvrirEspace(EntiteEntreprise e) {
+    widget.ctl.setEntite(e);
+    widget.ctl.update();
+    widget.ctl.loadData();
   }
 
   @override
@@ -97,6 +126,7 @@ class _ParcoursDemarrageWidgetState extends State<ParcoursDemarrageWidget> {
 
   @override
   Widget build(BuildContext context) {
+    if (_retour) return _choixEspace();
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
@@ -121,6 +151,140 @@ class _ParcoursDemarrageWidgetState extends State<ParcoursDemarrageWidget> {
         ),
         if (_boutique != null) ...[const SizedBox(height: 18), _parcours()],
       ],
+    );
+  }
+
+  /// Compte déjà configuré : « Content de vous revoir », puis un espace à toucher.
+  Widget _choixEspace() {
+    final espaces = _espaces;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+      children: [
+        const Text(
+          'Content de vous revoir !',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.primary),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Touchez l\'espace que vous voulez ouvrir.',
+          style: TextStyle(fontSize: 13.5, color: AppColors.textMuted),
+        ),
+        const SizedBox(height: 16),
+        if (espaces == null)
+          const Padding(
+            padding: EdgeInsets.all(30),
+            child: Center(child: CircularProgressIndicator(color: AppColors.secondary)),
+          )
+        else if (espaces.isEmpty)
+          FilledButton(
+            onPressed: _creer0,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.secondary,
+              minimumSize: const Size.fromHeight(52),
+            ),
+            child: const Text('Choisir mon espace'),
+          )
+        else ...[
+          for (final e in espaces) _carteEspace(e),
+          if (widget.ctl.user.isAdmin) _carteAjouter(),
+        ],
+      ],
+    );
+  }
+
+  /// Compte qui n'a qu'un type d'espace : on propose l'autre, avec son parcours guidé.
+  Widget _carteAjouter() {
+    final boutique = !widget.ctl.user.hasBoutique;
+    if (widget.ctl.user.hasBoutique && widget.ctl.user.hasSuccursale) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: OutlinedButton.icon(
+        onPressed: () => _ajouterEspace(boutique),
+        icon: Icon(boutique ? Icons.storefront_rounded : Icons.content_cut_rounded),
+        label: Text(boutique ? 'Ajouter aussi une boutique' : 'Ajouter aussi un atelier'),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.secondary,
+          minimumSize: const Size.fromHeight(50),
+          side: const BorderSide(color: AppColors.secondary, width: 1.4),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _ajouterEspace(bool boutique) async {
+    final res = await Get.to(
+      () => boutique ? const EditionBoutiquePage() : const EditionAtelierPage(),
+    );
+    if (res is! EntiteEntreprise) return;
+    if (boutique) {
+      widget.ctl.user.hasBoutique = true;
+    } else {
+      widget.ctl.user.hasSuccursale = true;
+    }
+    _ouvrirEspace(res);
+    final suite = boutique ? SetupAction.article : SetupAction.mesures;
+    await VoixGuide.dire(
+      'etape_${suite.name}',
+      (boutique ? Narration.boutiqueCreee : Narration.atelierCree) + Narration.etape(suite),
+    );
+  }
+
+  Future<void> _creer0() async {
+    final e = await CBottomSheet.show(
+      isDismissible: true,
+      child: const SelectEntrepriseBottomPage(),
+      height: 600,
+      isScrollControlled: true,
+    );
+    if (e != null) {
+      widget.ctl.update();
+      widget.ctl.loadData();
+    }
+  }
+
+  Widget _carteEspace(EntiteEntreprise e) {
+    final atelier = e.type == EntiteEntrepriseType.succursale;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: () => _ouvrirEspace(e),
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.fieldBorder, width: 1.2),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                atelier ? Icons.content_cut_rounded : Icons.storefront_rounded,
+                size: 30,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      e.libelle ?? '',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary),
+                    ),
+                    Text(
+                      atelier ? 'Atelier' : 'Boutique',
+                      style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

@@ -1,3 +1,6 @@
+import 'package:gap/gap.dart';
+import 'package:ateliya/services/parcours_demarrage.dart';
+import 'package:ateliya/tools/widgets/sika_bulle.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/widgets/inputs/c_text_form_field.dart';
 import 'package:ateliya/views/controllers/auth/register_page_vctl.dart';
@@ -15,6 +18,12 @@ class RegisterStep2 extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            SikaBulle(
+              cle: 'inscription_2',
+              texte: Narration.inscriptionEtape2,
+              actif: ctl.currentPage == 1,
+            ),
+            const Gap(6),
             CTextFormField(
               controller: ctl.nomEntrepriseCtl,
               require: true,

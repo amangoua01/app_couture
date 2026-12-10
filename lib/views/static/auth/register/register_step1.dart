@@ -1,3 +1,5 @@
+import 'package:ateliya/services/parcours_demarrage.dart';
+import 'package:ateliya/tools/widgets/sika_bulle.dart';
 import 'package:ateliya/data/models/pays.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/extensions/ternary_fn.dart';
@@ -24,7 +26,12 @@ class RegisterStep1 extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Gap(10),
+            SikaBulle(
+              cle: 'inscription_1',
+              texte: Narration.inscriptionEtape1,
+              actif: ctl.currentPage == 0,
+            ),
+            const Gap(6),
             CDropDownFormField<Pays>(
               externalLabel: "Pays",
               require: true,

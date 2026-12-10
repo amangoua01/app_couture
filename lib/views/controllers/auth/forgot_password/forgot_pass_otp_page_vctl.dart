@@ -1,3 +1,4 @@
+import 'package:ateliya/services/voix_guide.dart';
 import 'package:ateliya/api/auth_api.dart';
 import 'package:ateliya/tools/extensions/future.dart';
 import 'package:ateliya/tools/widgets/messages/c_message_dialog.dart';
@@ -24,6 +25,7 @@ class ForgotPassOtpPageVctl extends GetxController {
       if (res.status) {
         Get.off(() => ResetForgotPasswordPage(email, otp));
       } else {
+        VoixGuide.lireSiActive(res.message);
         CMessageDialog.show(message: res.message);
       }
     } else {

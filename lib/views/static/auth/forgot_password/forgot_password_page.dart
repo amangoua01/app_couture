@@ -1,3 +1,5 @@
+import 'package:ateliya/services/parcours_demarrage.dart';
+import 'package:ateliya/tools/widgets/sika_bulle.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/extensions/types/string.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
@@ -42,7 +44,8 @@ class ForgotPasswordPage extends StatelessWidget {
                           fit: BoxFit.contain,
                         ),
                       ),
-                      const Gap(30),
+                      const SikaBulle(cle: 'mdp_oublie', texte: Narration.motDePasseOublie),
+                      const Gap(20),
                       const Text(
                         "Récupération de compte",
                         style: TextStyle(

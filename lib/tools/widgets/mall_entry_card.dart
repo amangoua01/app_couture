@@ -14,7 +14,10 @@ import 'package:get/get.dart';
 class MallEntryCard extends StatefulWidget {
   final String? code;
   final bool compact;
-  const MallEntryCard({super.key, required this.code, this.compact = false});
+
+  /// Tuile verticale, pour tenir à deux sur la même ligne.
+  final bool tuile;
+  const MallEntryCard({super.key, required this.code, this.compact = false, this.tuile = false});
 
   @override
   State<MallEntryCard> createState() => _MallEntryCardState();
@@ -31,6 +34,7 @@ class _MallEntryCardState extends State<MallEntryCard> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.tuile) return _tuile();
     return widget.compact ? _compact() : _grand();
   }
 
@@ -89,6 +93,54 @@ class _MallEntryCardState extends State<MallEntryCard> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tuile() {
+    return InkWell(
+      onTap: _ouvrir,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFDDE3DF)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondary.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: const Icon(AppIcons.storefront, size: 20, color: AppColors.primary),
+                ),
+                const Spacer(),
+                const Icon(AppIcons.caretRight, size: 18, color: AppColors.textMuted),
+              ],
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'Boutique en ligne',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.textDark),
+            ),
+            const Text(
+              'Voir et partager',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+            ),
+          ],
         ),
       ),
     );

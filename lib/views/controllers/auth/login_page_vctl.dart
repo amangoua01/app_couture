@@ -1,3 +1,4 @@
+import 'package:ateliya/services/voix_guide.dart';
 import 'package:ateliya/api/auth_api.dart';
 import 'package:ateliya/tools/components/session_manager_view_controller.dart';
 import 'package:ateliya/tools/extensions/future.dart';
@@ -22,6 +23,7 @@ class LoginPageVctl extends SessionManagerViewController {
         await res.data!.saveInCache();
         Get.offAll(() => const HomeWindows());
       } else {
+        VoixGuide.lireSiActive(res.message);
         CMessageDialog.show(message: res.message);
       }
     }

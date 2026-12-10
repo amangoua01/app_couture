@@ -1,3 +1,5 @@
+import 'package:ateliya/services/parcours_demarrage.dart';
+import 'package:ateliya/tools/widgets/sika_bulle.dart';
 import 'package:ateliya/tools/widgets/seasonal_logo.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/extensions/ternary_fn.dart';
@@ -62,7 +64,8 @@ class LoginPage extends StatelessWidget {
                             color: Colors.grey,
                           ),
                         ),
-                        const Gap(10),
+                        const SikaBulle(cle: 'connexion', texte: Narration.connexion),
+                        const Gap(4),
                         CTextFormField(
                           externalLabel: "Adresse e-mail",
                           hintText: "votre@email.com",

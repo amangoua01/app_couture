@@ -63,57 +63,7 @@ class RegisterPage extends StatelessWidget {
                         ),
                       ),
                       const Gap(16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              height: 4,
-                              decoration: BoxDecoration(
-                                color: AppColors.secondary,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                          ),
-                          const Gap(8),
-                          Expanded(
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              height: 4,
-                              decoration: BoxDecoration(
-                                color: ctl.currentPage == 1
-                                    ? AppColors.secondary
-                                    : Colors.white.withValues(alpha: 0.3),
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Gap(8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            "Étape ${ctl.currentPage + 1}/2",
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          Text(
-                            ctl.currentPage == 0
-                                ? "Identifiants"
-                                : "Entreprise",
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
+                      _etapes(ctl.currentPage),
                     ],
                   ),
                 ),
@@ -196,6 +146,68 @@ class RegisterPage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  /// Les deux étapes, avec ce que chacune demande : on voit où l'on en est et ce qui reste.
+  Widget _etapes(int courante) {
+    Widget etape(int i, String titre, String sous) {
+      final faite = courante > i;
+      final active = courante == i;
+      return Expanded(
+        child: Row(
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: (faite || active) ? AppColors.secondary : Colors.white.withValues(alpha: 0.18),
+              ),
+              child: faite
+                  ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
+                  : Text(
+                      '${i + 1}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: active ? Colors.white : Colors.white.withValues(alpha: 0.7),
+                      ),
+                    ),
+            ),
+            const Gap(8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    titre,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white.withValues(alpha: (faite || active) ? 1 : 0.6),
+                    ),
+                  ),
+                  Text(
+                    sous,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.65)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        etape(0, 'Votre compte', 'E-mail et mot de passe'),
+        etape(1, 'Votre entreprise', 'Nom et téléphone'),
+      ],
     );
   }
 }

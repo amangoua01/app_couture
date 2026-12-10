@@ -1,3 +1,5 @@
+import 'package:ateliya/services/parcours_demarrage.dart';
+import 'package:ateliya/tools/widgets/sika_bulle.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
 import 'package:ateliya/views/controllers/auth/forgot_password/forgot_pass_otp_page_vctl.dart';
@@ -50,7 +52,9 @@ class ForgotPassOtpPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Gap(30),
+                    const Gap(20),
+                    const SikaBulle(cle: 'mdp_code', texte: Narration.codeRecu),
+                    const Gap(20),
                     const Text(
                       "Vérification du code",
                       style: TextStyle(

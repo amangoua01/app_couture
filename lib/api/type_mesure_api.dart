@@ -14,7 +14,10 @@ class TypeMesureApi extends CrudWebController<TypeMesure> {
 
   Future<DataResponse<List<TypeMesure>>> typeMesureWithCategories() async {
     try {
-      final res = await client.get(urlBuilder(api: "entreprise"));
+      final res = await client.get(
+        urlBuilder(api: "entreprise"),
+        headers: authHeaders,
+      );
       final body = jsonDecode(res.body);
       if (res.statusCode == 200) {
         return DataResponse.success(

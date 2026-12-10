@@ -1,9 +1,7 @@
 import 'package:ateliya/api/taille_standard_api.dart';
 import 'package:ateliya/data/models/taille_standard.dart';
 import 'package:ateliya/services/tailles_selection.dart';
-import 'package:ateliya/tools/components/field_popup.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
-import 'package:ateliya/tools/widgets/inputs/c_drop_down_multiple_form_field.dart';
 import 'package:ateliya/tools/widgets/inputs/c_text_form_field.dart';
 import 'package:flutter/material.dart';
 
@@ -23,6 +21,9 @@ class SelecteurTailles extends StatefulWidget {
   final bool enabled;
   final String label;
 
+  /// Lecture de la liste standard (pour les tests) ; `null` renvoyé = liste indisponible.
+  final Future<List<TailleStandard>?> Function()? chargeur;
+
   const SelecteurTailles({
     super.key,
     required this.selection,
@@ -30,6 +31,7 @@ class SelecteurTailles extends StatefulWidget {
     required this.onChanged,
     this.enabled = true,
     this.label = 'Tailles (facultatif)',
+    this.chargeur,
   });
 
   @override
@@ -47,6 +49,17 @@ class _SelecteurTaillesState extends State<SelecteurTailles> {
   }
 
   Future<void> _lire() async {
+    if (widget.chargeur != null) {
+      final liste = await widget.chargeur!();
+      if (!mounted) return;
+      if (liste == null || liste.isEmpty) {
+        setState(() => _charge = true);
+        widget.onChanged(null);
+      } else {
+        _appliquer(liste);
+      }
+      return;
+    }
     final api = TailleStandardApi();
     final cache = await api.readCachedList();
     if (cache != null && cache.isNotEmpty && mounted) _appliquer(cache);
@@ -96,37 +109,154 @@ class _SelecteurTaillesState extends State<SelecteurTailles> {
     }
 
     final choisies = widget.selection ?? const <TailleStandard>[];
-    final orphelines =
-        widget.selection == null || widget.selection!.isEmpty
-            ? TaillesSelection.sansEquivalent(liste, widget.texteCtl.text)
-            : const <String>[];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CDropDownMultipleFormField<TailleStandard>(
-          externalLabel: widget.label,
-          hintText: 'Choisir une ou plusieurs tailles',
-          enabled: widget.enabled,
-          margin: EdgeInsets.only(bottom: orphelines.isEmpty ? 20 : 6),
-          selectedItems: choisies,
-          items: (filtre, _) => liste,
-          itemAsString: (t) => t.libelle ?? '',
-          compareFn: (a, b) => a.id == b.id,
-          filterFn:
-              (t, f) =>
-                  (t.libelle ?? '').toLowerCase().contains(f.toLowerCase()),
-          popupProps: FieldPopup.multiMenu<TailleStandard>(),
-          onChanged: widget.onChanged,
-        ),
-        if (orphelines.isNotEmpty)
+    final orphelines = widget.selection == null || widget.selection!.isEmpty
+        ? TaillesSelection.sansEquivalent(liste, widget.texteCtl.text)
+        : const <String>[];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Padding(
-            padding: const EdgeInsets.only(left: 5, bottom: 20),
+            padding: const EdgeInsets.only(left: 5, bottom: 6),
             child: Text(
-              'Ancienne saisie sans équivalent dans la liste : ${orphelines.join(', ')}',
-              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+              widget.label,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
             ),
           ),
-      ],
+          InkWell(
+            onTap: widget.enabled ? () => _ouvrir(liste) : null,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.fieldBorder, width: 1.2),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: choisies.isEmpty
+                        ? const Text(
+                            'Choisir une ou plusieurs tailles',
+                            style: TextStyle(color: AppColors.textMuted, fontSize: 15),
+                          )
+                        : Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final t in choisies)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.secondary.withValues(alpha: 0.18),
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Text(
+                                    t.libelle ?? '',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                  ),
+                  const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
+                ],
+              ),
+            ),
+          ),
+          if (orphelines.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 5, top: 6),
+              child: Text(
+                'Ancienne saisie sans équivalent dans la liste : ${orphelines.join(', ')}',
+                style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Feuille de choix : chaque touche est prise en compte tout de suite, sans bouton à trouver.
+  Future<void> _ouvrir(List<TailleStandard> liste) async {
+    var courant = List<TailleStandard>.from(widget.selection ?? const []);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, maj) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Choisissez les tailles',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Touchez une taille pour la choisir, touchez-la encore pour l\'enlever.',
+                  style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                ),
+                const SizedBox(height: 14),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final t in liste)
+                          FilterChip(
+                            label: Text(t.libelle ?? ''),
+                            selected: courant.any((c) => c.id == t.id),
+                            showCheckmark: true,
+                            selectedColor: AppColors.secondary.withValues(alpha: 0.25),
+                            onSelected: (choisi) {
+                              maj(() {
+                                courant = choisi
+                                    ? [...courant, t]
+                                    : courant.where((c) => c.id != t.id).toList();
+                              });
+                              widget.onChanged(List.of(courant));
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.secondary,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    child: Text(
+                      courant.isEmpty ? 'Fermer' : 'Terminé (${courant.length})',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
