@@ -4,6 +4,7 @@ import 'package:ateliya/tools/constants/type_user_enum.dart';
 import 'package:ateliya/tools/extensions/ternary_fn.dart';
 import 'package:ateliya/tools/widgets/main_app_bar.dart';
 import 'package:ateliya/tools/widgets/placeholder_widget.dart';
+import 'package:ateliya/tools/widgets/setup_guide_card.dart';
 import 'package:ateliya/tools/widgets/subscription_banner.dart';
 import 'package:ateliya/views/controllers/home/home_page_vctl.dart';
 import 'package:ateliya/views/static/assistant/widgets/assistant_entry_card.dart';
@@ -74,6 +75,7 @@ class HomePage extends StatelessWidget {
                           code: ctl.user.entreprise?.codeMarchand,
                           compact: true,
                         ),
+                        SetupGuideCard(home: ctl),
                       ],
                       const Gap(24),
                       Visibility(
