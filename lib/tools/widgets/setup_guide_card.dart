@@ -1,12 +1,14 @@
 import 'package:ateliya/services/setup_guide.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/constants/app_icons.dart';
+import 'package:ateliya/tools/constants/env.dart';
 import 'package:ateliya/views/controllers/home/home_page_vctl.dart';
 import 'package:ateliya/views/controllers/home/setup_guide_vctl.dart';
 import 'package:ateliya/views/static/modele_boutique/ajout_article_page.dart';
 import 'package:ateliya/views/static/type_mesure/measure_starter_pack_page.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Carte « Pour bien démarrer » de l'accueil : une seule étape mise en avant à
 /// la fois, la suivante apparaît dès que la précédente est faite.
@@ -139,11 +141,36 @@ class SetupGuideCard extends StatelessWidget {
                   ),
                 ],
               ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => _demanderAide(prochaine.titre),
+                  icon: const Icon(Icons.chat_outlined, size: 16),
+                  label: const Text("Besoin d'aide ? Écrivez-nous sur WhatsApp"),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    foregroundColor: AppColors.textMuted,
+                  ),
+                ),
+              ),
             ],
           ),
         );
       },
     );
+  }
+
+  /// Ouvre WhatsApp avec l'étape en cours déjà écrite, pour que le support sache où l'on bloque.
+  Future<void> _demanderAide(String etape) async {
+    final numero = Env.supportWhatsApp.replaceAll(RegExp(r'\D'), '');
+    final message = Uri.encodeComponent(
+      "Bonjour, j'ai besoin d'aide pour configurer Ateliya (étape : $etape).",
+    );
+    final uri = Uri.parse('https://wa.me/$numero?text=$message');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 
   Widget _ligne(SetupStep s, bool active) {
