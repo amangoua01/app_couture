@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/widgets/emploi_entry_card.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/constants/entite_entreprise_type.dart';
 import 'package:ateliya/tools/constants/type_user_enum.dart';
@@ -84,6 +85,7 @@ class HomePage extends StatelessWidget {
                             ],
                           ),
                         ),
+                        const EmploiEntryCard(),
                         SetupGuideCard(home: ctl),
                       ],
                       const Gap(24),
