@@ -13,7 +13,7 @@ import 'package:ateliya/views/static/home/home_page/annexe/caisse_wallet_card_st
 import 'package:ateliya/views/static/home/home_page/annexe/vente_button.dart';
 import 'package:ateliya/views/static/home/home_page/widgets/travaux_stats.dart';
 import 'package:ateliya/views/static/home/widgets/no_entite_selected_view.dart';
-import 'package:ateliya/views/static/home/widgets/roadmap_onboarding_widget.dart';
+import 'package:ateliya/views/static/home/widgets/parcours_demarrage_widget.dart';
 import 'package:ateliya/tools/widgets/mall_entry_card.dart';
 import 'package:ateliya/tools/widgets/top_loading_bar.dart';
 import 'package:flutter/material.dart';
@@ -43,7 +43,7 @@ class HomePage extends StatelessWidget {
             condition: ctl.getEntite().value.isNotEmpty,
             placeholder: ternaryFn(
               condition: ctl.user.isAdmin,
-              ifTrue: RoadmapOnboardingWidget(ctl),
+              ifTrue: ParcoursDemarrageWidget(ctl),
               ifFalse: const NoEntiteSelectedView(),
             ),
             child: Stack(

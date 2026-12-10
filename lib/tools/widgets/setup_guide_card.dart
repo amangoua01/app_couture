@@ -1,4 +1,6 @@
+import 'package:ateliya/services/parcours_demarrage.dart';
 import 'package:ateliya/services/setup_guide.dart';
+import 'package:ateliya/services/voix_guide.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/constants/app_icons.dart';
 import 'package:ateliya/tools/constants/env.dart';
@@ -57,6 +59,9 @@ class SetupGuideCard extends StatelessWidget {
           return const SizedBox.shrink();
         }
         final prochaine = steps.prochaine!;
+        // Sika annonce chaque étape une seule fois ; le haut-parleur la relit à la demande.
+        WidgetsBinding.instance.addPostFrameCallback((_) =>
+            VoixGuide.dire('etape_${prochaine.action.name}', Narration.etape(prochaine.action)));
 
         return Container(
           margin: const EdgeInsets.only(top: 12),
@@ -88,6 +93,12 @@ class SetupGuideCard extends StatelessWidget {
                         letterSpacing: -0.2,
                       ),
                     ),
+                  ),
+                  IconButton(
+                    tooltip: 'Écouter Sika',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => VoixGuide.lire(Narration.etape(prochaine.action)),
+                    icon: const Icon(Icons.volume_up_rounded, size: 22, color: AppColors.secondary),
                   ),
                   Text(
                     '${steps.nbFaits} sur ${steps.length}',
