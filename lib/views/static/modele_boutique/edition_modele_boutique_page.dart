@@ -72,6 +72,7 @@ class EditionModeleBoutiquePage extends StatelessWidget {
                 ],
               ),
               const Gap(20),
+              const _Titre("Article"),
               CDropDownFormField(
                 externalLabel: "Modèle",
                 selectedItem: ctl.modele,
@@ -96,8 +97,9 @@ class EditionModeleBoutiquePage extends StatelessWidget {
                 },
                 itemAsString: (p0) => p0.libelle.value,
               ),
+              const _Titre("Taille, couleur et code-barres"),
               SelecteurTailles(
-                label: "Tailles",
+                label: "Tailles (facultatif)",
                 selection: ctl.tailleStandards,
                 texteCtl: ctl.tailleCtl,
                 enabled: ctl.user.isAdmin,
@@ -231,6 +233,7 @@ class EditionModeleBoutiquePage extends StatelessWidget {
                 },
               ),
               const Gap(10),
+              const _Titre("Prix de vente"),
               CTextFormField(
                 externalLabel: "Prix",
                 controller: ctl.prixCtl,
@@ -291,16 +294,43 @@ class EditionModeleBoutiquePage extends StatelessWidget {
               ),
               Visibility(
                 visible: ctl.item == null,
-                child: CTextFormField(
-                  externalLabel: "Quantité",
-                  controller: ctl.quantiteCtl,
-                  enabled: ctl.user.isAdmin,
-                  require: true,
-                  keyboardType: TextInputType.number,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _Titre("Stock de départ"),
+                    CTextFormField(
+                      externalLabel: "Quantité",
+                      controller: ctl.quantiteCtl,
+                      enabled: ctl.user.isAdmin,
+                      require: true,
+                      keyboardType: TextInputType.number,
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
+    );
+  }
+}
+
+/// Titre de section : regroupe les champs pour que le formulaire se lise d'un coup d'œil.
+class _Titre extends StatelessWidget {
+  final String texte;
+  const _Titre(this.texte);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 12),
+      child: Text(
+        texte,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: AppColors.primary,
+        ),
+      ),
     );
   }
 }
