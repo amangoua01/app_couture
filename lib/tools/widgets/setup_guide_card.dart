@@ -300,9 +300,9 @@ class SetupGuideCard extends StatelessWidget {
       "Bonjour, j'ai besoin d'aide pour configurer Ateliya (étape : $etape).",
     );
     final uri = Uri.parse('https://wa.me/$numero?text=$message');
-    if (await canLaunchUrl(uri)) {
+    try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    } catch (_) {}
   }
 
   Widget _ligne(SetupStep s, bool active) {

@@ -124,8 +124,14 @@ class _CarteAnnonce extends StatelessWidget {
   final AnnonceEmploi a;
   const _CarteAnnonce(this.a);
 
-  Future<void> _ouvrir(Uri uri) async {
-    if (await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication);
+  Future<void> _ouvrir(BuildContext context, Uri uri, String echec) async {
+    var ok = false;
+    try {
+      ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(echec)));
+    }
   }
 
   @override
@@ -181,9 +187,13 @@ class _CarteAnnonce extends StatelessWidget {
                     ),
                     icon: const Icon(Icons.chat_rounded, size: 18),
                     label: const Text("WhatsApp", maxLines: 1, overflow: TextOverflow.ellipsis),
-                    onPressed: () => _ouvrir(Uri.parse(
-                      'https://wa.me/${a.contactChiffres}?text=${Uri.encodeComponent("Bonjour, je vous contacte au sujet de votre annonce « ${a.titre} » sur Ateliya.")}',
-                    )),
+                    onPressed: () => _ouvrir(
+                      context,
+                      Uri.parse(
+                        'https://wa.me/${a.contactChiffres}?text=${Uri.encodeComponent("Bonjour, je vous contacte au sujet de votre annonce « ${a.titre} » sur Ateliya.")}',
+                      ),
+                      "Impossible d'ouvrir WhatsApp.",
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -192,7 +202,7 @@ class _CarteAnnonce extends StatelessWidget {
                     style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                     icon: const Icon(Icons.call_rounded, size: 18),
                     label: const Text("Appeler", maxLines: 1, overflow: TextOverflow.ellipsis),
-                    onPressed: () => _ouvrir(Uri.parse('tel:${a.contact!.trim()}')),
+                    onPressed: () => _ouvrir(context, Uri.parse('tel:${a.contactChiffres}'), "Impossible de lancer l'appel."),
                   ),
                 ),
               ],
