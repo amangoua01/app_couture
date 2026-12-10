@@ -55,6 +55,26 @@ abstract class Narration {
   static const boutiqueCreee = "Bravo, votre boutique est créée ! ";
   static const atelierCree = "Bravo, votre atelier est créé ! ";
 
+  // --- Écrans de travail : vente en boutique, prise de mesure en atelier.
+  static const nouvelleVente =
+      "Voici l'écran de vente. Choisissez le client, ou laissez client de passage. "
+      "Vérifiez la quantité et le prix, puis choisissez le moyen de paiement. "
+      "Touchez le bouton Valider la vente tout en bas, et c'est enregistré.";
+
+  static const nouvelleVenteMultiple =
+      "Ici, vous vendez plusieurs articles à la fois. Dans Informations, choisissez le client. "
+      "Puis ouvrez Panier pour ajouter les articles, et validez la vente en bas.";
+
+  /// Une consigne par étape de la prise de mesure (0 = mesures, 1 = client, 2 = paiement, 3 = récapitulatif).
+  static const etapesMesure = [
+    "Voici la prise de mesure. Choisissez le vêtement, puis écrivez les mesures du client, une par une. "
+    "Quand c'est fait, touchez Suivant.",
+    "Maintenant, le client. Choisissez-le dans la liste, ou créez-le avec Nouveau client. "
+    "Puis indiquez la date de livraison.",
+    "Ici, le paiement. Écrivez le montant total, et l'avance que le client vous donne maintenant, s'il y en a une.",
+    "Dernière étape. Vérifiez que tout est juste, puis touchez Terminer pour enregistrer la commande.",
+  ];
+
   /// Ce que dit Sika pour chaque étape du guide « Pour bien démarrer ».
   static String etape(SetupAction a) => switch (a) {
         SetupAction.mesures =>

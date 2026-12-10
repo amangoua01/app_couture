@@ -1,5 +1,7 @@
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
+import 'package:ateliya/tools/widgets/sika_bulle.dart';
+import 'package:ateliya/services/parcours_demarrage.dart';
 import 'package:ateliya/views/controllers/mesure/edition_mesure_page_vctl.dart';
 import 'package:ateliya/views/static/mesure/sub_pages/info_paiement_sub_page.dart';
 import 'package:ateliya/views/static/mesure/sub_pages/info_user_sub_page.dart';
@@ -71,6 +73,14 @@ class EditionMesurePage extends StatelessWidget {
           body: Column(
             children: [
               _StepHeader(ctl: ctl),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SikaBulle(
+                  key: ValueKey('mesure_${ctl.page}'),
+                  cle: 'ecran_mesure_${ctl.page}',
+                  texte: Narration.etapesMesure[ctl.page],
+                ),
+              ),
 
               // Contenu principal
               Expanded(

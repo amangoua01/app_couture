@@ -1,4 +1,6 @@
 import 'package:ateliya/data/models/client.dart';
+import 'package:ateliya/tools/widgets/sika_bulle.dart';
+import 'package:ateliya/services/parcours_demarrage.dart';
 import 'package:ateliya/data/models/fichier_server.dart';
 import 'package:ateliya/data/models/modele_boutique.dart';
 import 'package:ateliya/tools/components/field_popup.dart';
@@ -114,6 +116,13 @@ class EditionVenteMultiplePage extends StatelessWidget {
                 ),
                 body: Column(
                   children: [
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20),
+                      child: SikaBulle(
+                        cle: 'ecran_vente_multiple',
+                        texte: Narration.nouvelleVenteMultiple,
+                      ),
+                    ),
                     const CTabBar(
                       tabs: ["Informations", "Panier"],
                       margin: EdgeInsets.symmetric(

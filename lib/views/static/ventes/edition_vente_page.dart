@@ -10,6 +10,8 @@ import 'package:ateliya/tools/widgets/buttons/c_button.dart';
 import 'package:ateliya/tools/widgets/inputs/c_date_form_field.dart';
 import 'package:ateliya/tools/widgets/inputs/c_drop_down_form_field.dart';
 import 'package:ateliya/tools/widgets/inputs/c_text_form_field.dart';
+import 'package:ateliya/tools/widgets/sika_bulle.dart';
+import 'package:ateliya/services/parcours_demarrage.dart';
 import 'package:ateliya/tools/widgets/vente_widgets.dart';
 import 'package:ateliya/views/controllers/ventes/edition_vente_page_vctl.dart';
 import 'package:ateliya/views/static/clients/edition_client_page.dart';
@@ -35,6 +37,7 @@ class EditionVentePage extends StatelessWidget {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               children: [
+                const SikaBulle(cle: 'ecran_vente', texte: Narration.nouvelleVente),
                 ArticleCard(item: modeleBoutique),
                 const Gap(22),
                 const SectionTitre("Client"),
