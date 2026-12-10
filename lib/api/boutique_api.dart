@@ -135,7 +135,12 @@ class BoutiqueApi extends CrudWebController<Boutique> {
   ) async {
     try {
       final res = await client.get(
-        urlBuilder(api: "/modele/by/boutique/$id", module: "modeleBoutique"),
+        urlBuilder(
+          api: "/modele/by/boutique/$id",
+          module: "modeleBoutique",
+          // Version allégée : sans l'historique de chaque variante, dont l'app n'a pas besoin.
+          params: {"light": "true"},
+        ),
         headers: authHeaders,
       );
       var data = jsonDecode(res.body);

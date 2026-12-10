@@ -57,23 +57,37 @@ abstract class Narration {
 
   // --- Écrans de travail : vente en boutique, prise de mesure en atelier.
   static const nouvelleVente =
-      "Voici l'écran de vente. Choisissez le client, ou laissez client de passage. "
-      "Vérifiez la quantité et le prix, puis choisissez le moyen de paiement. "
-      "Touchez le bouton Valider la vente tout en bas, et c'est enregistré.";
+      "Voici l'écran de vente. D'abord, le client : choisissez-le dans la liste, ou laissez client de passage. "
+      "Ensuite, vérifiez la quantité et le prix, et choisissez le moyen de paiement. "
+      "Enfin, touchez Valider la vente, tout en bas.";
 
-  static const nouvelleVenteMultiple =
-      "Ici, vous vendez plusieurs articles à la fois. Dans Informations, choisissez le client. "
-      "Puis ouvrez Panier pour ajouter les articles, et validez la vente en bas.";
+  static const venteMultipleInformations =
+      "Étape un : les informations de la vente. Choisissez le client, ou laissez client de passage, "
+      "puis le moyen de paiement. Quand c'est fait, touchez Suivant pour remplir le panier.";
 
-  /// Une consigne par étape de la prise de mesure (0 = mesures, 1 = client, 2 = paiement, 3 = récapitulatif).
+  static const venteMultiplePanier =
+      "Étape deux : le panier. Touchez Ajouter article, choisissez-le, puis indiquez la quantité. "
+      "Répétez pour chaque article vendu. Le total s'affiche en bas : touchez Valider pour enregistrer la vente.";
+
+  /// Une consigne par étape de la prise de mesure (0 = pièces, 1 = client, 2 = paiement, 3 = récapitulatif).
   static const etapesMesure = [
-    "Voici la prise de mesure. Choisissez le vêtement, puis écrivez les mesures du client, une par une. "
-    "Quand c'est fait, touchez Suivant.",
-    "Maintenant, le client. Choisissez-le dans la liste, ou créez-le avec Nouveau client. "
-    "Puis indiquez la date de livraison.",
-    "Ici, le paiement. Écrivez le montant total, et l'avance que le client vous donne maintenant, s'il y en a une.",
-    "Dernière étape. Vérifiez que tout est juste, puis touchez Terminer pour enregistrer la commande.",
+    "Étape un sur quatre : les vêtements à confectionner. Touchez Ajouter pour choisir un vêtement et écrire ses mesures, "
+    "ou touchez Vocal pour les dicter. Quand toutes les pièces sont ajoutées, touchez Suivant.",
+    "Étape deux : le client et la date de retrait. Choisissez la date, puis cherchez le client par son nom ou son téléphone. "
+    "S'il n'existe pas encore, touchez Ajouter un client. Puis touchez Suivant.",
+    "Étape trois : le paiement. Écrivez l'avance que le client vous donne maintenant, s'il y en a une, "
+    "et la remise si vous en faites une. Faites ensuite signer le client avec le doigt dans le cadre. Puis touchez Suivant.",
+    "Dernière étape : le récapitulatif. Vérifiez que tout est juste, puis touchez Valider pour enregistrer la commande.",
   ];
+
+  static const pieceSurMesure =
+      "Choisissez le type de vêtement. Puis écrivez chaque mesure en centimètres. "
+      "Pour aller plus vite, touchez Dicter en bas et dites les valeurs dans l'ordre, par exemple soixante-dix, soixante-quinze. "
+      "Quand c'est fini, touchez le bouton en bas pour valider la pièce.";
+
+  static const pieceTailleStandard =
+      "Choisissez le type de vêtement, puis la taille standard. Pas besoin d'écrire de mesures. "
+      "Touchez le bouton en bas pour valider la pièce.";
 
   /// Ce que dit Sika pour chaque étape du guide « Pour bien démarrer ».
   static String etape(SetupAction a) => switch (a) {

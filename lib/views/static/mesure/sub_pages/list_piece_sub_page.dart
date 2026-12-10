@@ -19,55 +19,70 @@ class ListPieceSubPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
-      floatingActionButton: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FloatingActionButton.extended(
-            heroTag: 'voice',
-            backgroundColor: const Color(0xFFDC2626),
-            icon: const Icon(Icons.mic, color: Colors.white),
-            label: const Text(
-              "Vocal",
-              style: TextStyle(
+      bottomNavigationBar:
+          ctl.mesure.lignesMesures.isEmpty
+              ? null
+              : Container(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
                 color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            onPressed:
-                () => GeminiMesureSheet.show(
-                  context,
-                  onPieceAdded: (res) {
-                    ctl.mesure.lignesMesures.add(res);
-                    ctl.update();
-                  },
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFDC2626),
+                          side: const BorderSide(color: Color(0xFFDC2626)),
+                          minimumSize: const Size(0, 46),
+                        ),
+                        icon: const Icon(Icons.mic),
+                        label: const Text(
+                          "Vocal",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        onPressed:
+                            () => GeminiMesureSheet.show(
+                              context,
+                              onPieceAdded: (res) {
+                                ctl.mesure.lignesMesures.add(res);
+                                ctl.update();
+                              },
+                            ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(0, 46),
+                        ),
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text(
+                          "Ajouter",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        onPressed: () async {
+                          final res = await Get.to(
+                            () => const EditionPieceCouturePage(),
+                          );
+                          if (res is LigneMesureDto) {
+                            ctl.mesure.lignesMesures.add(res);
+                            ctl.update();
+                          }
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-          ),
-          const SizedBox(width: 10),
-          FloatingActionButton.extended(
-            heroTag: 'add',
-            onPressed: () async {
-              final res = await Get.to(() => const EditionPieceCouturePage());
-              if (res is LigneMesureDto) {
-                ctl.mesure.lignesMesures.add(res);
-                ctl.update();
-              }
-            },
-            backgroundColor: AppColors.primary,
-            elevation: 4,
-            icon: const Icon(Icons.add_rounded, color: Colors.white),
-            label: const Text(
-              "Ajouter",
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
               ),
-            ),
-          ),
-        ],
-      ),
       body: WrapperListview(
         items: ctl.mesure.lignesMesures,
-        padding: const EdgeInsets.fromLTRB(0, 16, 0, 100),
+        padding: const EdgeInsets.fromLTRB(0, 12, 0, 16),
         emptyWidget: _EmptyPiecesState(ctl: ctl),
         itemBuilder: (e, index) {
           final valideMensurations =

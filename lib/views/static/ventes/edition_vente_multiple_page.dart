@@ -116,12 +116,22 @@ class EditionVenteMultiplePage extends StatelessWidget {
                 ),
                 body: Column(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20),
-                      child: SikaBulle(
-                        cle: 'ecran_vente_multiple',
-                        texte: Narration.nouvelleVenteMultiple,
-                      ),
+                    AnimatedBuilder(
+                      animation: tabController.animation!,
+                      builder: (context, _) {
+                        final i = tabController.index;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: SikaBulle(
+                            key: ValueKey('vente_multiple_$i'),
+                            cle: 'ecran_vente_multiple_$i',
+                            texte: i == 0
+                                ? Narration.venteMultipleInformations
+                                : Narration.venteMultiplePanier,
+                            compact: true,
+                          ),
+                        );
+                      },
                     ),
                     const CTabBar(
                       tabs: ["Informations", "Panier"],

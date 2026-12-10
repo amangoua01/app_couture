@@ -79,6 +79,7 @@ class EditionMesurePage extends StatelessWidget {
                   key: ValueKey('mesure_${ctl.page}'),
                   cle: 'ecran_mesure_${ctl.page}',
                   texte: Narration.etapesMesure[ctl.page],
+                  compact: true,
                 ),
               ),
 

@@ -36,6 +36,7 @@ class EditionVenteMultiplePageVctl extends AuthViewController
     super.onInit();
     if (getEntite().value is Boutique) {
       boutique = getEntite().value as Boutique;
+      getModeles();
     }
   }
 
@@ -43,7 +44,20 @@ class EditionVenteMultiplePageVctl extends AuthViewController
     return clientApi.listForSelect();
   }
 
-  Future<List<ModeleBoutique>> getModeles() async {
+  // La liste des articles est demandée dès l'ouverture de l'écran : le temps que l'utilisateur
+  // choisisse le client, elle est déjà là quand il ouvre « Ajouter un article ».
+  Future<List<ModeleBoutique>>? _modeles;
+
+  Future<List<ModeleBoutique>> getModeles() {
+    final futur = _modeles ??= _chargerModeles();
+    return futur.then((liste) {
+      // En cas d'échec (réseau), on laisse l'utilisateur réessayer à la prochaine ouverture.
+      if (liste.isEmpty) _modeles = null;
+      return liste;
+    });
+  }
+
+  Future<List<ModeleBoutique>> _chargerModeles() async {
     if (boutique == null) return [];
     final res = await boutiqueApi.getModeleBoutiqueByBoutiqueId(boutique!.id!);
     if (!res.status) return [];

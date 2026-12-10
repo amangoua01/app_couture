@@ -12,7 +12,10 @@ class SikaBulle extends StatefulWidget {
 
   /// `false` tant que l'écran n'est pas celui que l'utilisateur regarde (pages d'un assistant en étapes).
   final bool actif;
-  const SikaBulle({super.key, required this.cle, required this.texte, this.actif = true});
+
+  /// Version resserrée pour les écrans déjà chargés (formulaires en étapes).
+  final bool compact;
+  const SikaBulle({super.key, required this.cle, required this.texte, this.actif = true, this.compact = false});
 
   @override
   State<SikaBulle> createState() => _SikaBulleState();
@@ -52,8 +55,8 @@ class _SikaBulleState extends State<SikaBulle> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 10),
-      padding: const EdgeInsets.fromLTRB(12, 12, 4, 10),
+      margin: EdgeInsets.symmetric(vertical: widget.compact ? 6 : 10),
+      padding: widget.compact ? const EdgeInsets.fromLTRB(10, 8, 2, 8) : const EdgeInsets.fromLTRB(12, 12, 4, 10),
       decoration: BoxDecoration(
         color: AppColors.secondary.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(18),
@@ -80,7 +83,7 @@ class _SikaBulleState extends State<SikaBulle> {
                 const SizedBox(height: 3),
                 Text(
                   widget.texte,
-                  style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.textDark),
+                  style: TextStyle(fontSize: widget.compact ? 12 : 13, height: 1.35, color: AppColors.textDark),
                 ),
               ],
             ),
@@ -90,12 +93,16 @@ class _SikaBulleState extends State<SikaBulle> {
               IconButton(
                 tooltip: 'Écouter Sika',
                 visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                padding: EdgeInsets.zero,
                 onPressed: () => VoixGuide.lire(widget.texte),
                 icon: const Icon(Icons.volume_up_rounded, color: AppColors.secondary),
               ),
               IconButton(
                 tooltip: _voix ? 'Couper la voix' : 'Activer la voix',
                 visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                padding: EdgeInsets.zero,
                 onPressed: _basculer,
                 icon: Icon(
                   _voix ? Icons.voice_over_off_outlined : Icons.record_voice_over_outlined,

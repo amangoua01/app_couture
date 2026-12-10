@@ -8,6 +8,8 @@ import 'package:ateliya/tools/widgets/buttons/c_button.dart';
 import 'package:ateliya/tools/widgets/inputs/c_drop_down_form_field.dart';
 import 'package:ateliya/tools/widgets/inputs/c_image_picker_field.dart';
 import 'package:ateliya/tools/widgets/check_box_field.dart';
+import 'package:ateliya/tools/widgets/sika_bulle.dart';
+import 'package:ateliya/services/parcours_demarrage.dart';
 import 'package:ateliya/tools/widgets/inputs/c_text_form_field.dart';
 import 'package:ateliya/views/controllers/mesure/edition_piece_couture_page_vctl.dart';
 import 'package:flutter/cupertino.dart';
@@ -36,32 +38,63 @@ class EditionPieceCouturePage extends StatelessWidget {
               ),
             ],
           ),
-          floatingActionButton:
+          bottomNavigationBar:
               (ctl.isSurMesure && ctl.mensurations.isNotEmpty)
-                  ? FloatingActionButton.extended(
-                    backgroundColor:
-                        ctl.isListening
-                            ? Colors.red.shade800
-                            : const Color(0xFFDC2626),
-                    icon: Icon(
-                      ctl.isListening ? Icons.mic_none : Icons.mic,
-                      color: Colors.white,
-                    ),
-                    label: Text(
-                      ctl.isListening ? "Écoute en cours..." : "Dicter",
-                      style: const TextStyle(
+                  ? SafeArea(
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                      decoration: BoxDecoration(
                         color: Colors.white,
-                        fontWeight: FontWeight.bold,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.06),
+                            blurRadius: 10,
+                            offset: const Offset(0, -4),
+                          ),
+                        ],
+                      ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                ctl.isListening
+                                    ? Colors.red.shade800
+                                    : const Color(0xFFDC2626),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          icon: Icon(
+                            ctl.isListening ? Icons.mic_none : Icons.mic,
+                          ),
+                          label: Text(
+                            ctl.isListening
+                                ? "Écoute en cours… touchez pour arrêter"
+                                : "Dicter les mesures",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          onPressed: ctl.toggleListening,
+                        ),
                       ),
                     ),
-                    onPressed: ctl.toggleListening,
                   )
                   : null,
           body: Form(
             key: ctl.formKey,
             child: ListView(
-              padding: const EdgeInsets.all(20).copyWith(bottom: 100),
+              padding: const EdgeInsets.all(20).copyWith(bottom: 32),
               children: [
+                SikaBulle(
+                  key: ValueKey('piece_${ctl.isSurMesure}'),
+                  cle: ctl.isSurMesure ? 'ecran_piece_mesure' : 'ecran_piece_standard',
+                  texte: ctl.isSurMesure ? Narration.pieceSurMesure : Narration.pieceTailleStandard,
+                  compact: true,
+                ),
                 CDropDownFormField(
                   selectedItem: ctl.selectedTypeMesure,
                   onChanged: ctl.onTypeMesureChanged,
