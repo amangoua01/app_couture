@@ -20,6 +20,8 @@ class EmploiEntryCard extends StatefulWidget {
 
 class _EmploiEntryCardState extends State<EmploiEntryCard> {
   static const _kVue = 'emploi.derniere_annonce_vue';
+  // Annonce déjà annoncée (bip + voix) pendant cette ouverture de l'app : évite de répéter à chaque retour à l'accueil.
+  static int? _annonceeCetteSession;
   AnnonceEmploi? _nouvelle;
 
   @override
@@ -34,10 +36,13 @@ class _EmploiEntryCardState extends State<EmploiEntryCard> {
     final prefs = await SharedPreferences.getInstance();
     if (derniere.id == prefs.getInt(_kVue)) return;
     setState(() => _nouvelle = derniere);
-    // Attire l'attention sans bloquer : bip + vibration, puis la voix (une seule fois par annonce).
+    // Attire l'attention sans bloquer : bip + vibration, puis la voix. Tant que le responsable n'a pas ouvert
+    // ou fermé l'annonce, l'alerte est redite à chaque ouverture de l'app (une fois par ouverture).
+    if (_annonceeCetteSession == derniere.id) return;
+    _annonceeCetteSession = derniere.id;
     SystemSound.play(SystemSoundType.alert);
     HapticFeedback.mediumImpact();
-    VoixGuide.dire('emploi_${derniere.id}', derniere.annonceVocale);
+    VoixGuide.lireSiActive(derniere.annonceVocale);
   }
 
   Future<void> _marquerVue() async {
