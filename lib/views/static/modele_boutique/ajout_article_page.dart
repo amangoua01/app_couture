@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/widgets/selecteur_tailles.dart';
 import 'package:ateliya/data/models/fichier_local.dart';
 import 'package:ateliya/data/models/fichier_server.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
@@ -72,11 +73,13 @@ class AjoutArticlePage extends StatelessWidget {
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       textInputAction: TextInputAction.next,
                     ),
-                    CTextFormField(
-                      externalLabel: 'Taille (facultatif)',
-                      hintText: 'Ex : M, 42',
-                      controller: ctl.tailleCtl,
-                      textInputAction: TextInputAction.done,
+                    SelecteurTailles(
+                      selection: ctl.tailleStandards,
+                      texteCtl: ctl.tailleCtl,
+                      onChanged: (v) {
+                        ctl.tailleStandards = v;
+                        ctl.update();
+                      },
                     ),
                     const Text(
                       "Vous pourrez ajouter d'autres tailles, couleurs et un code-barres plus tard.",

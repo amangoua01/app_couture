@@ -1,3 +1,5 @@
+import 'package:ateliya/data/models/taille_standard.dart';
+import 'package:ateliya/services/tailles_selection.dart';
 import 'package:ateliya/api/modele_api.dart';
 import 'package:ateliya/api/modele_boutique_api.dart';
 import 'package:ateliya/data/models/abstract/fichier.dart';
@@ -25,6 +27,7 @@ class AjoutArticleVctl extends AuthViewController {
   final prixCtl = TextEditingController();
   final quantiteCtl = TextEditingController(text: '1');
   final tailleCtl = TextEditingController();
+  List<TailleStandard>? tailleStandards;
   Fichier? photo;
   bool isSaving = false;
   int nbAjoutes = 0;
@@ -82,7 +85,9 @@ class AjoutArticleVctl extends AuthViewController {
         modele = _modeleCree = res.data;
       }
 
-      final taille = tailleCtl.text.trim();
+      final liste = tailleStandards;
+      final taille =
+          liste != null ? TaillesSelection.libelles(liste) : tailleCtl.text.trim();
       final res = await _modeleBoutiqueApi
           .create(
             ModeleBoutique(
@@ -91,6 +96,7 @@ class AjoutArticleVctl extends AuthViewController {
               quantite: quantite,
               prix: '$prix',
               taille: taille.isEmpty ? null : taille,
+              tailleStandards: liste,
               haveCommission: false,
             ),
           )
@@ -122,6 +128,7 @@ class AjoutArticleVctl extends AuthViewController {
     prixCtl.clear();
     quantiteCtl.text = '1';
     tailleCtl.clear();
+    if (tailleStandards != null) tailleStandards = [];
     photo = null;
     formKey.currentState?.reset();
   }

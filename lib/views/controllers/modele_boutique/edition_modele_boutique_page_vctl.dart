@@ -1,3 +1,5 @@
+import 'package:ateliya/data/models/taille_standard.dart';
+import 'package:ateliya/services/tailles_selection.dart';
 import 'dart:math';
 
 import 'package:ateliya/api/boutique_api.dart';
@@ -19,6 +21,9 @@ class EditionModeleBoutiquePageVctl
     extends EditionViewController<ModeleBoutique, ModeleBoutiqueApi> {
   final quantiteCtl = TextEditingController(text: "0");
   final tailleCtl = TextEditingController();
+
+  /// Tailles choisies dans la liste standard ; `null` = liste indisponible (texte libre).
+  List<TailleStandard>? tailleStandards;
   final prixCtl = TextEditingController(text: "0");
   final prixMinimalCtl = TextEditingController(text: "0");
   final codeBarreCtl = TextEditingController();
@@ -48,13 +53,21 @@ class EditionModeleBoutiquePageVctl
     update();
   }
 
+  /// Texte de taille envoyé (les anciennes versions du serveur ne lisent que lui).
+  String? get _tailleTexte {
+    final liste = tailleStandards;
+    final texte = liste != null ? TaillesSelection.libelles(liste) : tailleCtl.text.trim();
+    return texte.isEmpty ? null : texte;
+  }
+
   @override
   Future<ModeleBoutique?> onCreate() async {
     final data = ModeleBoutique(
       modele: modele,
       boutique: boutique,
       quantite: quantiteCtl.text.toInt().value,
-      taille: tailleCtl.text,
+      taille: _tailleTexte,
+      tailleStandards: tailleStandards,
       prix: prixCtl.text,
       prixMinimal: prixMinimalCtl.toDouble(),
       color: pickerColor,
@@ -81,6 +94,9 @@ class EditionModeleBoutiquePageVctl
     modele = item.modele;
     boutique = item.boutique;
     tailleCtl.text = item.taille.value;
+    // Pas encore relié à la liste : le sélecteur proposera ce que l'ancien texte désigne.
+    tailleStandards =
+        (item.tailleStandards?.isNotEmpty ?? false) ? item.tailleStandards : null;
     prixCtl.text = item.prix.toDouble().value.toString();
     prixMinimalCtl.text = item.prixMinimal?.toDouble().value.toString() ?? "0";
     pickerColor = item.color;
@@ -95,7 +111,8 @@ class EditionModeleBoutiquePageVctl
     item.boutique = boutique;
     item.prix = prixCtl.text;
     item.prixMinimal = prixMinimalCtl.toDouble();
-    item.taille = tailleCtl.text;
+    item.taille = _tailleTexte;
+    item.tailleStandards = tailleStandards;
     item.color = pickerColor;
     item.haveCommission = haveCommission;
     item.prixMax = prixMaxCtl.toDouble();

@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/widgets/selecteur_tailles.dart';
 import 'package:ateliya/data/models/boutique.dart';
 import 'package:ateliya/data/models/fichier_server.dart';
 import 'package:ateliya/data/models/modele_boutique.dart';
@@ -95,10 +96,15 @@ class EditionModeleBoutiquePage extends StatelessWidget {
                 },
                 itemAsString: (p0) => p0.libelle.value,
               ),
-              CTextFormField(
-                externalLabel: "Taille",
-                controller: ctl.tailleCtl,
+              SelecteurTailles(
+                label: "Tailles",
+                selection: ctl.tailleStandards,
+                texteCtl: ctl.tailleCtl,
                 enabled: ctl.user.isAdmin,
+                onChanged: (v) {
+                  ctl.tailleStandards = v;
+                  ctl.update();
+                },
               ),
               CTextFormField(
                 externalLabel: "Code barre",

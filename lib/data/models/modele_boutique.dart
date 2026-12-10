@@ -1,3 +1,4 @@
+import 'package:ateliya/data/models/taille_standard.dart';
 import 'package:ateliya/data/models/abstract/model_json.dart';
 import 'package:ateliya/data/models/boutique.dart';
 import 'package:ateliya/data/models/client.dart';
@@ -21,6 +22,10 @@ class ModeleBoutique extends ModelJson<ModeleBoutique> {
   List<LigneReservations> _ligneReservations = [];
   List<PaiementBoutiqueLignes> _paiementBoutiqueLignes = [];
   String? taille;
+
+  /// Tailles choisies dans la liste standard. `null` = non géré (liste indisponible : seul
+  /// le texte `taille` est envoyé) ; `[]` = aucune taille.
+  List<TailleStandard>? tailleStandards;
   String? createdAt;
   bool? isActive;
   Boutique? boutique;
@@ -39,6 +44,7 @@ class ModeleBoutique extends ModelJson<ModeleBoutique> {
     List<LigneReservations> ligneReservations = const [],
     List<PaiementBoutiqueLignes> paiementBoutiqueLignes = const [],
     this.taille,
+    this.tailleStandards,
     this.createdAt,
     this.isActive,
     this.boutique,
@@ -86,6 +92,12 @@ class ModeleBoutique extends ModelJson<ModeleBoutique> {
       });
     }
     taille = json['taille'];
+    tailleStandards = (json['tailleStandards'] is List)
+        ? (json['tailleStandards'] as List)
+            .whereType<Map<String, dynamic>>()
+            .map(TailleStandard.fromJson)
+            .toList()
+        : [];
     createdAt = json['createdAt'];
     isActive = json['isActive'];
     boutique =
@@ -107,9 +119,21 @@ class ModeleBoutique extends ModelJson<ModeleBoutique> {
     data['prixMax'] = prixMax;
     data['prixMinimal'] = prixMinimal;
     data['taille'] = taille;
+    if (tailleStandards != null) {
+      data['tailleStandards'] = tailleStandards!.map((e) => e.id).toList();
+    }
     data['color'] = color;
     data['codeBar'] = codeBarre;
     return data;
+  }
+
+  /// Ce qu'on affiche : les tailles choisies dans la liste, sinon l'ancien texte.
+  String get tailleLabel {
+    final liste = tailleStandards;
+    if (liste != null && liste.isNotEmpty) {
+      return liste.map((e) => e.libelle ?? '').where((e) => e.isNotEmpty).join(', ');
+    }
+    return (taille ?? '').trim();
   }
 
   List<Client> get clients {
