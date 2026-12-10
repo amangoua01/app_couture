@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ateliya/api/emploi_api.dart';
 import 'package:ateliya/data/models/annonce_emploi.dart';
 import 'package:ateliya/services/voix_guide.dart';
@@ -18,16 +20,35 @@ class EmploiEntryCard extends StatefulWidget {
   State<EmploiEntryCard> createState() => _EmploiEntryCardState();
 }
 
-class _EmploiEntryCardState extends State<EmploiEntryCard> {
+class _EmploiEntryCardState extends State<EmploiEntryCard> with WidgetsBindingObserver {
   static const _kVue = 'emploi.derniere_annonce_vue';
   // Annonce déjà annoncée (bip + voix) pendant cette ouverture de l'app : évite de répéter à chaque retour à l'accueil.
   static int? _annonceeCetteSession;
   AnnonceEmploi? _nouvelle;
+  Timer? _minuteur;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _verifier();
+    // Tant que l'accueil est ouvert, on revérifie régulièrement : une annonce publiée depuis l'admin est
+    // annoncée (bip + voix) en moins d'une minute, même sans notification push.
+    _minuteur = Timer.periodic(const Duration(seconds: 30), (_) => _verifier());
+  }
+
+  @override
+  void dispose() {
+    _minuteur?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Revenir dans l'app (ex. en touchant la notification push) revérifie : une annonce publiée entre-temps
+  /// est annoncée tout de suite, sans attendre le prochain démarrage.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _verifier();
   }
 
   Future<void> _verifier() async {
