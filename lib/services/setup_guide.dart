@@ -8,7 +8,6 @@ class SetupFacts {
   final bool aUneCommande;
 
   // Boutique
-  final bool aDesModeles;
   final bool aDuStock;
   final bool aUneVente;
 
@@ -17,7 +16,6 @@ class SetupFacts {
     this.mesuresPretes = false,
     this.aDesClients = false,
     this.aUneCommande = false,
-    this.aDesModeles = false,
     this.aDuStock = false,
     this.aUneVente = false,
   });
@@ -27,7 +25,6 @@ class SetupFacts {
         mesuresPretes: mesuresPretes,
         aDesClients: aDesClients,
         aUneCommande: aUneCommande ?? this.aUneCommande,
-        aDesModeles: aDesModeles,
         aDuStock: aDuStock,
         aUneVente: aUneVente ?? this.aUneVente,
       );
@@ -37,7 +34,6 @@ class SetupFacts {
         'mesuresPretes': mesuresPretes,
         'aDesClients': aDesClients,
         'aUneCommande': aUneCommande,
-        'aDesModeles': aDesModeles,
         'aDuStock': aDuStock,
         'aUneVente': aUneVente,
       };
@@ -47,7 +43,6 @@ class SetupFacts {
         mesuresPretes: j['mesuresPretes'] == true,
         aDesClients: j['aDesClients'] == true,
         aUneCommande: j['aUneCommande'] == true,
-        aDesModeles: j['aDesModeles'] == true,
         aDuStock: j['aDuStock'] == true,
         aUneVente: j['aUneVente'] == true,
       );
@@ -57,8 +52,7 @@ enum SetupAction {
   mesures,
   client,
   commande,
-  modeles,
-  stock,
+  article,
   vente,
 }
 
@@ -108,17 +102,10 @@ List<SetupStep> buildSetupSteps(SetupFacts f) {
   }
   return [
     SetupStep(
-      action: SetupAction.modeles,
+      action: SetupAction.article,
       titre: 'Ajouter vos articles',
-      description: 'Robe, tunique, chemise… avec leur photo.',
-      bouton: 'Ajouter des articles',
-      fait: f.aDesModeles,
-    ),
-    SetupStep(
-      action: SetupAction.stock,
-      titre: 'Mettre vos articles en vente',
-      description: 'Fixez le prix et la quantité de chaque article.',
-      bouton: 'Fixer prix et stock',
+      description: 'Photo, nom, prix et quantité : une seule page par article.',
+      bouton: 'Ajouter un article',
       fait: f.aDuStock,
     ),
     SetupStep(

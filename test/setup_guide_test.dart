@@ -55,10 +55,12 @@ void main() {
       expect(s.nbFaits, 1);
     });
 
-    test('boutique : vente en dernier, terminé quand tout est fait', () {
-      var s = buildSetupSteps(const SetupFacts(isAtelier: false, aDesModeles: true));
-      expect(s.prochaine!.action, SetupAction.stock);
-      s = buildSetupSteps(const SetupFacts(isAtelier: false, aDesModeles: true, aDuStock: true, aUneVente: true));
+    test('boutique : articles puis vente, terminé quand tout est fait', () {
+      var s = buildSetupSteps(const SetupFacts(isAtelier: false));
+      expect(s.prochaine!.action, SetupAction.article);
+      s = buildSetupSteps(const SetupFacts(isAtelier: false, aDuStock: true));
+      expect(s.prochaine!.action, SetupAction.vente);
+      s = buildSetupSteps(const SetupFacts(isAtelier: false, aDuStock: true, aUneVente: true));
       expect(s.termine, isTrue);
       expect(s.prochaine, isNull);
     });

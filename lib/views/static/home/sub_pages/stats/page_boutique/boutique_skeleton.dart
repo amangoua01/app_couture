@@ -98,8 +98,9 @@ class _CarteModeleFactice extends StatelessWidget {
 /// « Tirez vers le bas pour actualiser » ne sert à rien quand la boutique est
 /// bel et bien vide : ce qu'il faut alors, c'est la remplir.
 class BoutiqueVide extends StatelessWidget {
+  final VoidCallback? onAjouter;
   final VoidCallback? onRavitailler;
-  const BoutiqueVide({super.key, this.onRavitailler});
+  const BoutiqueVide({super.key, this.onAjouter, this.onRavitailler});
 
   @override
   Widget build(BuildContext context) {
@@ -133,8 +134,8 @@ class BoutiqueVide extends StatelessWidget {
           ),
           const Gap(8),
           Text(
-            "Ajoutez du stock pour commencer à vendre. "
-            "Vos articles et leurs variantes apparaîtront ici.",
+            "Ajoutez votre premier article avec sa photo, son prix et sa "
+            "quantité. Il apparaîtra ici, prêt à être vendu.",
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
@@ -142,12 +143,12 @@ class BoutiqueVide extends StatelessWidget {
               color: Colors.grey[600],
             ),
           ),
-          if (onRavitailler != null) ...[
+          if (onAjouter != null) ...[
             const Gap(22),
             ElevatedButton.icon(
-              onPressed: onRavitailler,
+              onPressed: onAjouter,
               icon: const Icon(Icons.add_rounded, size: 19),
-              label: const Text("Ravitailler la boutique"),
+              label: const Text("Ajouter mon premier article"),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -163,6 +164,16 @@ class BoutiqueVide extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
+              ),
+            ),
+          ],
+          if (onRavitailler != null) ...[
+            const Gap(6),
+            TextButton(
+              onPressed: onRavitailler,
+              child: const Text(
+                "Ravitailler un article existant",
+                style: TextStyle(color: AppColors.textMuted),
               ),
             ),
           ],

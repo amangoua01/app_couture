@@ -3,8 +3,7 @@ import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/constants/app_icons.dart';
 import 'package:ateliya/views/controllers/home/home_page_vctl.dart';
 import 'package:ateliya/views/controllers/home/setup_guide_vctl.dart';
-import 'package:ateliya/views/static/modele/modele_list_page.dart';
-import 'package:ateliya/views/static/modele_boutique/modele_list_boutique_page.dart';
+import 'package:ateliya/views/static/modele_boutique/ajout_article_page.dart';
 import 'package:ateliya/views/static/type_mesure/measure_starter_pack_page.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -34,10 +33,8 @@ class SetupGuideCard extends StatelessWidget {
         await home.goToClient();
       case SetupAction.commande:
         await home.goToMesure();
-      case SetupAction.modeles:
-        await Get.to(() => const ModeleListPage());
-      case SetupAction.stock:
-        await Get.to(() => const ModeleListBoutiquePage());
+      case SetupAction.article:
+        await Get.to(() => const AjoutArticlePage());
       case SetupAction.vente:
         await home.goToVente();
     }

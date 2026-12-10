@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:ateliya/api/boutique_api.dart';
 import 'package:ateliya/api/client_api.dart';
-import 'package:ateliya/api/modele_api.dart';
 import 'package:ateliya/api/type_mesure_api.dart';
 import 'package:ateliya/services/setup_guide.dart';
 import 'package:ateliya/tools/components/cache.dart';
@@ -116,19 +115,11 @@ class SetupGuideVctl extends AuthViewController {
   }
 
   Future<SetupFacts> _lireBoutique(int boutiqueId, SetupFacts? avant) async {
-    var modeles = avant?.aDesModeles ?? false;
     var stock = avant?.aDuStock ?? false;
-    await Future.wait([
-      ModeleApi().list(page: 1).then((r) {
-        if (r.status) modeles = r.data!.items.isNotEmpty;
-      }),
-      BoutiqueApi().getModeleBoutiqueByBoutiqueId(boutiqueId).then((r) {
-        if (r.status) stock = r.data!.any((e) => e.quantiteBoutique > 0);
-      }),
-    ]);
+    final r = await BoutiqueApi().getModeleBoutiqueByBoutiqueId(boutiqueId);
+    if (r.status) stock = r.data!.any((e) => e.quantiteBoutique > 0);
     return SetupFacts(
       isAtelier: false,
-      aDesModeles: modeles,
       aDuStock: stock,
       aUneVente: avant?.aUneVente ?? false,
     );

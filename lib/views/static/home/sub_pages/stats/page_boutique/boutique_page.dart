@@ -13,6 +13,7 @@ import 'package:ateliya/views/controllers/home/boutique_page_vctl.dart';
 import 'package:ateliya/views/static/home/detail_boutique_item_page.dart';
 import 'package:ateliya/views/static/home/sub_pages/stats/page_boutique/boutique_skeleton.dart';
 import 'package:ateliya/views/static/home/sub_pages/stats/page_boutique/search_bar_part.dart';
+import 'package:ateliya/views/static/modele_boutique/ajout_article_page.dart';
 import 'package:ateliya/views/static/ravitaillement/edition_ravitaillement_page.dart';
 import 'package:ateliya/views/static/reservation/edition_reservation_page.dart';
 import 'package:ateliya/views/static/stocks/edition_sortie_stock_page.dart';
@@ -36,6 +37,19 @@ class BoutiquePage extends StatelessWidget {
             onSelectionChanged: () => ctl.fetchData(),
             onNotifRefresh: () => ctl.loadUnreadCount(),
           ),
+          floatingActionButton:
+              ctl.user.isAdmin && ctl.data.isNotEmpty
+                  ? FloatingActionButton.extended(
+                    onPressed: () => _ajouterArticle(ctl),
+                    backgroundColor: AppColors.secondary,
+                    foregroundColor: Colors.white,
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text(
+                      "Article",
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  )
+                  : null,
           body: Column(
             children: [
               SearchBarPart(ctl: ctl),
@@ -71,6 +85,10 @@ class BoutiquePage extends StatelessWidget {
                                               onEffacer: ctl.clearSearch,
                                             )
                                             : BoutiqueVide(
+                                              onAjouter:
+                                                  ctl.user.isAdmin
+                                                      ? () => _ajouterArticle(ctl)
+                                                      : null,
                                               onRavitailler:
                                                   ctl.user.isAdmin
                                                       ? () async {
@@ -130,6 +148,11 @@ class BoutiquePage extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _ajouterArticle(BoutiquePageVctl ctl) async {
+    final res = await Get.to(() => const AjoutArticlePage());
+    if (res != null) ctl.fetchData();
   }
 
   void _ouvrirVariantes(
