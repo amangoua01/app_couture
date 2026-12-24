@@ -159,6 +159,38 @@ class AssistantApi extends WebController {
     );
   }
 
+  /// Comprend une mesure dictée ou écrite (ex: "Pantalon taille 42, longueur
+  /// 100"). Utilitaire léger : ne débite aucun jeton Sika.
+  Future<DataResponse<Map<String, dynamic>>> extractionMesure(
+    String texte, {
+    List<String>? categoriesAttendues,
+  }) {
+    return _call(
+      () => client.post(
+        urlBuilder(api: "extraction/mesure"),
+        headers: authHeaders,
+        body: jsonEncode({
+          "texte": texte,
+          if (categoriesAttendues != null) "categoriesAttendues": categoriesAttendues,
+        }),
+      ),
+      (data) => data as Map<String, dynamic>,
+    );
+  }
+
+  /// Comprend une dépense dictée ou écrite. Utilitaire léger : ne débite
+  /// aucun jeton Sika.
+  Future<DataResponse<Map<String, dynamic>>> extractionDepense(String texte) {
+    return _call(
+      () => client.post(
+        urlBuilder(api: "extraction/depense"),
+        headers: authHeaders,
+        body: jsonEncode({"texte": texte}),
+      ),
+      (data) => data as Map<String, dynamic>,
+    );
+  }
+
   static dynamic _tryDecode(String raw) {
     try {
       return jsonDecode(raw);

@@ -1,9 +1,11 @@
+import 'package:ateliya/data/models/fichier_server.dart';
 import 'package:ateliya/data/models/vente.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/extensions/ternary_fn.dart';
 import 'package:ateliya/tools/extensions/types/double.dart';
 import 'package:ateliya/tools/extensions/types/string.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
+import 'package:ateliya/tools/widgets/photo_produit.dart';
 import 'package:ateliya/views/controllers/ventes/detail_vente_page_vctl.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
@@ -93,8 +95,11 @@ class DetailVentePage extends StatelessWidget {
                         const Gap(10),
                         Row(
                           children: [
-                            const Icon(Icons.calendar_today,
-                                size: 16, color: Colors.grey),
+                            const Icon(
+                              Icons.calendar_today,
+                              size: 16,
+                              color: Colors.grey,
+                            ),
                             const Gap(8),
                             Text(
                               vente.createdAt.toFrenchDateTime,
@@ -149,8 +154,11 @@ class DetailVentePage extends StatelessWidget {
                                     const Gap(4),
                                     Row(
                                       children: [
-                                        const Icon(Icons.phone,
-                                            size: 14, color: Colors.grey),
+                                        const Icon(
+                                          Icons.phone,
+                                          size: 14,
+                                          color: Colors.grey,
+                                        ),
                                         const Gap(4),
                                         Text(
                                           vente.client!.tel!,
@@ -175,113 +183,131 @@ class DetailVentePage extends StatelessWidget {
 
                 // Articles vendus
                 _buildSectionTitle("Articles vendus"),
-                ...(vente.paiementBoutiqueLignes).map((ligne) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _buildCard(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    ligne.modeleBoutique?.modele?.libelle ??
-                                        "Article",
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
+                ...(vente.paiementBoutiqueLignes).map((ligne) {
+                  final photo = ligne.modeleBoutique?.modele?.photo;
+                  final photoUrl =
+                      photo is FichierServer ? photo.fullUrl : null;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _buildCard(
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: SizedBox(
+                              width: 52,
+                              height: 52,
+                              child: PhotoProduit(
+                                url: photoUrl,
+                                largeurAffichee: 52,
+                              ),
+                            ),
+                          ),
+                          const Gap(12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  ligne.modeleBoutique?.modele?.libelle ??
+                                      "Article",
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
                                   ),
-                                  const Gap(6),
-                                  Row(
-                                    children: [
+                                ),
+                                const Gap(6),
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary.withValues(
+                                          alpha: 0.1,
+                                        ),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        "Qté: ${ligne.quantite ?? 1}",
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                    const Gap(8),
+                                    Text(
+                                      ternaryBuilder(
+                                        condition: ligne.modeleBoutique == null,
+                                        ifTrue: "0.0",
+                                        ifFalse:
+                                            () => ligne.modeleBoutique!.prix,
+                                      ).toAmount(unit: "F"),
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                    if (ligne.remise.value > 0) ...[
+                                      const Gap(8),
                                       Container(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 8,
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.primary
-                                              .withValues(alpha: 0.1),
-                                          borderRadius:
-                                              BorderRadius.circular(6),
+                                          color: Colors.red.withValues(
+                                            alpha: 0.1,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
                                         ),
                                         child: Text(
-                                          "Qté: ${ligne.quantite ?? 1}",
+                                          "Remise: ${ligne.remise.toAmount(unit: "F")}",
                                           style: const TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.bold,
-                                            color: AppColors.primary,
+                                            color: Colors.red,
                                           ),
                                         ),
                                       ),
-                                      const Gap(8),
-                                      Text(
-                                        ternaryBuilder(
-                                          condition:
-                                              ligne.modeleBoutique == null,
-                                          ifTrue: "0.0",
-                                          ifFalse: () =>
-                                              ligne.modeleBoutique!.prix,
-                                        ).toAmount(unit: "F"),
-                                        style: const TextStyle(
-                                          fontSize: 13,
-                                          color: Colors.grey,
-                                        ),
-                                      ),
-                                      if (ligne.remise.value > 0) ...[
-                                        const Gap(8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.red
-                                                .withValues(alpha: 0.1),
-                                            borderRadius:
-                                                BorderRadius.circular(6),
-                                          ),
-                                          child: Text(
-                                            "Remise: ${ligne.remise.toAmount(unit: "F")}",
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.red,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
                                     ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                const Text(
-                                  "Total",
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                                const Gap(4),
-                                Text(
-                                  ligne.montant.toAmount(unit: "F"),
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.primary,
-                                  ),
+                                  ],
                                 ),
                               ],
                             ),
-                          ],
-                        ),
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              const Text(
+                                "Total",
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              const Gap(4),
+                              Text(
+                                ligne.montant.toAmount(unit: "F"),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    )),
+                    ),
+                  );
+                }),
 
                 const Gap(20),
 
@@ -309,8 +335,9 @@ class DetailVentePage extends StatelessWidget {
                         //             0.0, (double e, f) => e + f.total.value) +
                         //         vente.remiseTotale)
                         //     .toAmount(unit: "F"),
-                        (vente.montant.value + vente.remiseTotale)
-                            .toAmount(unit: "F"),
+                        (vente.montant.value + vente.remiseTotale).toAmount(
+                          unit: "F",
+                        ),
                         isBold: false,
                       ),
                       if (vente.remiseTotale > 0) ...[
@@ -344,8 +371,11 @@ class DetailVentePage extends StatelessWidget {
                   title: 'Imprimer (BT)',
                   color: Colors.black87,
                   icon: const Icon(Icons.print, color: Colors.white, size: 18),
-                  onPressed: () => ctl.printReceipt(
-                      vente, ctl.user.entreprise?.libelle ?? "Boutique"),
+                  onPressed:
+                      () => ctl.printReceipt(
+                        vente,
+                        ctl.user.entreprise?.libelle ?? "Boutique",
+                      ),
                 ),
                 const Gap(20),
               ],

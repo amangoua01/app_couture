@@ -81,5 +81,13 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<!-- Pour que l'application reçoive et traite les notifications push (FCM/APNs)
+		     même fermée ou en arrière-plan. Ne suffit pas à lui seul : il faut aussi
+		     activer la capacité "Push Notifications" dans Xcode (Signing & Capabilities),
+		     ce qui crée Runner.entitlements et l'aps-environment nécessaires. -->
+		<key>UIBackgroundModes</key>
+		<array>
+			<string>remote-notification</string>
+		</array>
 	</dict>
 </plist>

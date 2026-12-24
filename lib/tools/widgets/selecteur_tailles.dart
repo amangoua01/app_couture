@@ -2,7 +2,9 @@ import 'package:ateliya/api/taille_standard_api.dart';
 import 'package:ateliya/data/models/taille_standard.dart';
 import 'package:ateliya/services/tailles_selection.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
+import 'package:ateliya/tools/widgets/buttons/c_button.dart';
 import 'package:ateliya/tools/widgets/inputs/c_text_form_field.dart';
+import 'package:ateliya/tools/widgets/messages/c_snackbar.dart';
 import 'package:flutter/material.dart';
 
 /// Choix des tailles d'un article : plusieurs possibles, aucune possible.
@@ -186,6 +188,7 @@ class _SelecteurTaillesState extends State<SelecteurTailles> {
   /// Feuille de choix : chaque touche est prise en compte tout de suite, sans bouton à trouver.
   Future<void> _ouvrir(List<TailleStandard> liste) async {
     var courant = List<TailleStandard>.from(widget.selection ?? const []);
+    var disponibles = List<TailleStandard>.from(liste);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -217,7 +220,7 @@ class _SelecteurTaillesState extends State<SelecteurTailles> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final t in liste)
+                        for (final t in disponibles)
                           FilterChip(
                             label: Text(t.libelle ?? ''),
                             selected: courant.any((c) => c.id == t.id),
@@ -232,6 +235,24 @@ class _SelecteurTaillesState extends State<SelecteurTailles> {
                               widget.onChanged(List.of(courant));
                             },
                           ),
+                        ActionChip(
+                          avatar: const Icon(Icons.add, size: 18, color: AppColors.primary),
+                          label: const Text(
+                            'Ajouter une taille',
+                            style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                          ),
+                          backgroundColor: AppColors.secondary.withValues(alpha: 0.12),
+                          onPressed: () async {
+                            final cree = await _demanderNouvelleTaille(ctx);
+                            if (cree == null) return;
+                            maj(() {
+                              disponibles = [...disponibles, cree];
+                              courant = [...courant, cree];
+                            });
+                            widget.onChanged(List.of(courant));
+                            if (mounted) setState(() => _liste = disponibles);
+                          },
+                        ),
                       ],
                     ),
                   ),
@@ -255,6 +276,64 @@ class _SelecteurTaillesState extends State<SelecteurTailles> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Petite saisie pour une taille qui n'existe pas encore (ex : une pointure,
+  /// ou un article hors vêtement). Elle n'est visible ensuite que par cette
+  /// boutique, jamais par les autres.
+  Future<TailleStandard?> _demanderNouvelleTaille(BuildContext ctx) async {
+    final ctl = TextEditingController();
+    var enCours = false;
+    return showDialog<TailleStandard>(
+      context: ctx,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (dialogCtx, majDialog) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+          shape: RoundedRectangleBorder(
+            side: const BorderSide(color: AppColors.primary, width: 1.6),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text(
+            'Nouvelle taille',
+            style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CTextFormField(
+                controller: ctl,
+                externalLabel: 'Taille',
+                hintText: 'Ex : 46, Taille M longue…',
+                autofocus: true,
+                enabled: !enCours,
+                margin: EdgeInsets.zero,
+              ),
+            ],
+          ),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          actions: [
+            CButton(
+              title: 'Ajouter',
+              color: AppColors.secondary,
+              isLoading: enCours,
+              onPressed: () async {
+                final libelle = ctl.text.trim();
+                if (libelle.isEmpty) return;
+                majDialog(() => enCours = true);
+                final res = await TailleStandardApi().create(libelle);
+                if (!dialogCtx.mounted) return;
+                if (res.status && res.data != null) {
+                  Navigator.of(dialogCtx).pop(res.data);
+                } else {
+                  majDialog(() => enCours = false);
+                  CSnackbar.show(message: res.message);
+                }
+              },
+            ),
+          ],
         ),
       ),
     );

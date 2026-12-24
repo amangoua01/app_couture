@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:ateliya/api/mall_api.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/constants/app_icons.dart';
 import 'package:ateliya/tools/services/mall_service.dart';
@@ -17,17 +20,50 @@ class MallEntryCard extends StatefulWidget {
 
   /// Tuile verticale, pour tenir à deux sur la même ligne.
   final bool tuile;
-  const MallEntryCard({super.key, required this.code, this.compact = false, this.tuile = false});
+  const MallEntryCard({
+    super.key,
+    required this.code,
+    this.compact = false,
+    this.tuile = false,
+  });
 
   @override
   State<MallEntryCard> createState() => _MallEntryCardState();
 }
 
 class _MallEntryCardState extends State<MallEntryCard> {
+  // Partagé entre toutes les instances (accueil, Options...) : une seule
+  // requête réseau derrière plusieurs affichages de la carte.
+  static final ValueNotifier<int?> _pendingOrders = ValueNotifier<int?>(null);
+  static DateTime? _lastFetch;
+
   @override
   void initState() {
     super.initState();
     MallService.warmUp(widget.code);
+    _refreshPendingOrders();
+  }
+
+  void _refreshPendingOrders() {
+    if (widget.code == null || widget.code!.isEmpty) return;
+    final now = DateTime.now();
+    if (_lastFetch != null &&
+        now.difference(_lastFetch!) < const Duration(minutes: 2)) {
+      return;
+    }
+    _lastFetch = now;
+    unawaited(_fetchPendingOrders());
+  }
+
+  Future<void> _fetchPendingOrders() async {
+    try {
+      final res = await MallApi().getDashboardStats();
+      if (res.status && res.data != null) {
+        _pendingOrders.value = res.data!.pendingOrders;
+      }
+    } catch (_) {
+      // Un badge en moins n'est pas une erreur à signaler.
+    }
   }
 
   void _ouvrir() => Get.to(() => const MallYaHomePage());
@@ -36,6 +72,45 @@ class _MallEntryCardState extends State<MallEntryCard> {
   Widget build(BuildContext context) {
     if (widget.tuile) return _tuile();
     return widget.compact ? _compact() : _grand();
+  }
+
+  /// Pastille "N commandes à valider", posée sur l'icône de la boutique.
+  Widget _badge(Widget icone) {
+    return ValueListenableBuilder<int?>(
+      valueListenable: _pendingOrders,
+      builder: (context, count, _) {
+        if (count == null || count <= 0) return icone;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            icone,
+            Positioned(
+              top: -6,
+              right: -6,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                constraints: const BoxConstraints(minWidth: 18),
+                decoration: BoxDecoration(
+                  color: AppColors.danger,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: Colors.white, width: 1.5),
+                ),
+                child: Text(
+                  count > 9 ? '9+' : '$count',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Widget _grand() {
@@ -49,10 +124,12 @@ class _MallEntryCardState extends State<MallEntryCard> {
           padding: const EdgeInsets.fromLTRB(18, 18, 14, 18),
           child: Row(
             children: [
-              const Icon(
-                AppIconsBold.storefront,
-                size: 34,
-                color: Colors.white,
+              _badge(
+                const Icon(
+                  AppIconsBold.storefront,
+                  size: 34,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(width: 16),
               const Expanded(
@@ -71,10 +148,7 @@ class _MallEntryCardState extends State<MallEntryCard> {
                     SizedBox(height: 4),
                     Text(
                       'Voir, partager et configurer votre vitrine',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: Colors.white,
-                      ),
+                      style: TextStyle(fontSize: 12.5, color: Colors.white),
                     ),
                   ],
                 ),
@@ -114,17 +188,27 @@ class _MallEntryCardState extends State<MallEntryCard> {
           children: [
             Row(
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppColors.secondary.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(11),
+                _badge(
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AppColors.secondary.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(
+                      AppIcons.storefront,
+                      size: 20,
+                      color: AppColors.primary,
+                    ),
                   ),
-                  child: const Icon(AppIcons.storefront, size: 20, color: AppColors.primary),
                 ),
                 const Spacer(),
-                const Icon(AppIcons.caretRight, size: 18, color: AppColors.textMuted),
+                const Icon(
+                  AppIcons.caretRight,
+                  size: 18,
+                  color: AppColors.textMuted,
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -132,7 +216,11 @@ class _MallEntryCardState extends State<MallEntryCard> {
               'Boutique en ligne',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.textDark),
+              style: TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textDark,
+              ),
             ),
             const Text(
               'Voir et partager',
@@ -161,7 +249,13 @@ class _MallEntryCardState extends State<MallEntryCard> {
           children: [
             Container(width: 3, height: 34, color: AppColors.secondary),
             const SizedBox(width: 12),
-            const Icon(AppIcons.storefront, size: 24, color: AppColors.primary),
+            _badge(
+              const Icon(
+                AppIcons.storefront,
+                size: 24,
+                color: AppColors.primary,
+              ),
+            ),
             const SizedBox(width: 12),
             const Expanded(
               child: Column(
@@ -177,12 +271,19 @@ class _MallEntryCardState extends State<MallEntryCard> {
                   ),
                   Text(
                     'Voir, partager, configurer · Mall Ya',
-                    style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ],
               ),
             ),
-            const Icon(AppIcons.caretRight, size: 18, color: AppColors.textMuted),
+            const Icon(
+              AppIcons.caretRight,
+              size: 18,
+              color: AppColors.textMuted,
+            ),
           ],
         ),
       ),
