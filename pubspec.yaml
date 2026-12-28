@@ -135,6 +135,9 @@ flutter_native_splash:
 flutter:
   config:
     enable-swift-package-manager: false
+    # LLDB se fige au lancement en debug sur iPhone (Flutter 3.47.7, Xcode 27.3) :
+    # on passe par Xcode. À retirer quand une version de Flutter l'aura corrigé.
+    enable-lldb-debugging: false
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

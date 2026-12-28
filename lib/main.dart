@@ -35,13 +35,19 @@ void main() async {
         if (kDebugMode) print("NotificationService.setup timed out");
       },
     );
+  } catch (e) {
+    if (kDebugMode) print("Error initializing notifications: $e");
+  }
+
+  // Séparé des notifications : leur échec ne doit pas empêcher ces services.
+  try {
     DeepLinkService.init();
     SyncService().initNetworkListener();
 
     // Service de surveillance de connexion imprimante (vit pendant toute l'app)
     Get.put(PrinterConnectionService());
   } catch (e) {
-    if (kDebugMode) print("Error initializing notifications: $e");
+    if (kDebugMode) print("Error initializing services: $e");
   }
 
   void startApp() {

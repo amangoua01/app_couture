@@ -34,9 +34,8 @@ abstract class NotificationService {
       }
 
       FirebaseMessaging.onBackgroundMessage(onBackgroundMessage);
-    } else {
-      throw Exception("Permission not granted for notification");
     }
+    // Refus : ce n'est pas une erreur, l'app démarre normalement sans push.
   }
 
   static Future<void> showNotif(Notification notif) async {
@@ -96,13 +95,21 @@ abstract class NotificationService {
     );
   }
 
+  /// Émet le nouveau token quand Firebase le renouvelle en cours d'utilisation.
+  static Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
+
   static Future<String?> getFcmToken() async {
     try {
       if (Platform.isIOS) {
-        final apnsToken = await _messaging.getAPNSToken();
+        // Apple peut livrer le token quelques secondes après l'ouverture.
+        var apnsToken = await _messaging.getAPNSToken();
+        for (var i = 0; apnsToken == null && i < 5; i++) {
+          await Future.delayed(const Duration(seconds: 1));
+          apnsToken = await _messaging.getAPNSToken();
+        }
         if (apnsToken == null) return null;
       }
-      return _messaging.getToken();
+      return await _messaging.getToken();
     } catch (e, st) {
       DataResponse.error(systemError: e, stackTrace: st);
       return null;
