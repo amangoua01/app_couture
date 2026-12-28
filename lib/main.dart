@@ -29,7 +29,12 @@ void main() async {
       systemNavigationBarIconBrightness: Brightness.dark,
     ));
 
-    await NotificationService.setup();
+    await NotificationService.setup().timeout(
+      const Duration(seconds: 6),
+      onTimeout: () {
+        if (kDebugMode) print("NotificationService.setup timed out");
+      },
+    );
     DeepLinkService.init();
     SyncService().initNetworkListener();
 
@@ -39,44 +44,51 @@ void main() async {
     if (kDebugMode) print("Error initializing notifications: $e");
   }
 
-  await SentryFlutter.init(
-    (options) {
-      options.dsn = Env.sentryDNS;
-      options.sendDefaultPii = true;
-      // Set tracesSampleRate to 1.0 to capture 100% of transactions for tracing.
-      // We recommend adjusting this value in production.
-      options.tracesSampleRate = 1.0;
-      // The sampling rate for profiling is relative to tracesSampleRate
-      // Setting to 1.0 will profile 100% of sampled transactions:
-      options.profilesSampleRate = 1.0;
-      options.replay.sessionSampleRate = 0.5;
-      options.replay.onErrorSampleRate = 1.0;
-    },
-    appRunner: () {
-      runApp(
-        GetMaterialApp(
-          defaultTransition: Transition.cupertino,
-          title: Env.appName,
-          theme: AppTheme.light,
-          locale: const Locale("fr", "FR"),
-          fallbackLocale: const Locale('en', 'US'),
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [
-            Locale('fr', 'FR'),
-            Locale('en', 'US'),
-          ],
-          builder: (context, child) {
-            final easyLoading = EasyLoading.init();
-            return KeyboardDismisser(child: easyLoading(context, child));
-          },
-          debugShowCheckedModeBanner: false,
-          home: const SplashScreenPage(),
-        ),
-      );
-    },
-  );
+  void startApp() {
+    runApp(
+      GetMaterialApp(
+        defaultTransition: Transition.cupertino,
+        title: Env.appName,
+        theme: AppTheme.light,
+        locale: const Locale("fr", "FR"),
+        fallbackLocale: const Locale('en', 'US'),
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [
+          Locale('fr', 'FR'),
+          Locale('en', 'US'),
+        ],
+        builder: (context, child) {
+          final easyLoading = EasyLoading.init();
+          return KeyboardDismisser(child: easyLoading(context, child));
+        },
+        debugShowCheckedModeBanner: false,
+        home: const SplashScreenPage(),
+      ),
+    );
+  }
+
+  try {
+    await SentryFlutter.init(
+      (options) {
+        options.dsn = Env.sentryDNS;
+        options.sendDefaultPii = true;
+        // Set tracesSampleRate to 1.0 to capture 100% of transactions for tracing.
+        // We recommend adjusting this value in production.
+        options.tracesSampleRate = 1.0;
+        // The sampling rate for profiling is relative to tracesSampleRate
+        // Setting to 1.0 will profile 100% of sampled transactions:
+        options.profilesSampleRate = 1.0;
+        options.replay.sessionSampleRate = 0.5;
+        options.replay.onErrorSampleRate = 1.0;
+      },
+      appRunner: startApp,
+    ).timeout(const Duration(seconds: 5));
+  } catch (e) {
+    if (kDebugMode) print("Sentry init error or timeout, starting app directly: $e");
+    startApp();
+  }
 }

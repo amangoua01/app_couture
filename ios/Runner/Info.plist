@@ -1,93 +1,115 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
+<dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Ateliya</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Ateliya</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>redirectionurl.ateliya.com</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ateliya</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<true/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>itms-apps</string>
+	</array>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>15.0</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Ateliya utilise le Bluetooth pour se connecter à vos imprimantes thermiques et imprimer instantanément vos reçus et factures clients.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Ateliya utilise le Bluetooth pour se connecter à vos imprimantes thermiques et imprimer instantanément vos reçus et factures clients.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_dartVmService._tcp</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Ateliya utilise votre caméra pour scanner les codes-barres des articles et prendre des photos des modèles pour vos commandes, facilitant la gestion de votre inventaire.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Ateliya utilise le réseau local en développement pour connecter le débogueur Flutter (Dart VM).</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ateliya a besoin d'accéder à votre microphone pour accompagner les enregistrements vidéo de vos modèles.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Ateliya accède à votre galerie pour vous permettre de sélectionner des photos à associer à vos produits ou à vos commandes clients.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Ateliya utilise la reconnaissance vocale pour faciliter la recherche ou la saisie de texte dans l'application.</string>
+	<key>UIApplicationSceneManifest</key>
 	<dict>
-		<key>CFBundleDevelopmentRegion</key>
-		<string>$(DEVELOPMENT_LANGUAGE)</string>
-		<key>CFBundleDisplayName</key>
-		<string>Ateliya</string>
-		<key>CFBundleExecutable</key>
-		<string>$(EXECUTABLE_NAME)</string>
-		<key>CFBundleIdentifier</key>
-		<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-		<key>CFBundleInfoDictionaryVersion</key>
-		<string>6.0</string>
-		<key>CFBundleName</key>
-		<string>Ateliya</string>
-		<key>CFBundlePackageType</key>
-		<string>APPL</string>
-		<key>CFBundleShortVersionString</key>
-		<string>$(FLUTTER_BUILD_NAME)</string>
-		<key>CFBundleSignature</key>
-		<string>????</string>
-		<key>CFBundleVersion</key>
-		<string>$(FLUTTER_BUILD_NUMBER)</string>
-		<key>LSRequiresIPhoneOS</key>
-		<true/>
-		<key>UILaunchStoryboardName</key>
-		<string>LaunchScreen</string>
-		<key>UIMainStoryboardFile</key>
-		<string>Main</string>
-		<key>UISupportedInterfaceOrientations</key>
-		<array>
-			<string>UIInterfaceOrientationPortrait</string>
-			<string>UIInterfaceOrientationLandscapeLeft</string>
-			<string>UIInterfaceOrientationLandscapeRight</string>
-		</array>
-		<key>UISupportedInterfaceOrientations~ipad</key>
-		<array>
-			<string>UIInterfaceOrientationPortrait</string>
-			<string>UIInterfaceOrientationPortraitUpsideDown</string>
-			<string>UIInterfaceOrientationLandscapeLeft</string>
-			<string>UIInterfaceOrientationLandscapeRight</string>
-		</array>
-		<key>CADisableMinimumFrameDurationOnPhone</key>
-		<true/>
-		<key>UIApplicationSupportsIndirectInputEvents</key>
-		<true/>
-		<key>MinimumOSVersion</key>
-		<string>15.0</string>
-		<!-- Permissions pour accéder à la caméra et à la galerie -->
-		<key>NSCameraUsageDescription</key>
-		<string>Ateliya utilise votre caméra pour scanner les codes-barres des articles et prendre des photos des modèles pour vos commandes, facilitant la gestion de votre inventaire.</string>
-		<key>NSMicrophoneUsageDescription</key>
-		<string>Ateliya a besoin d'accéder à votre microphone pour accompagner les enregistrements vidéo de vos modèles.</string>
-		<key>NSSpeechRecognitionUsageDescription</key>
-		<string>Ateliya utilise la reconnaissance vocale pour faciliter la recherche ou la saisie de texte dans l'application.</string>
-		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Ateliya accède à votre galerie pour vous permettre de sélectionner des photos à associer à vos produits ou à vos commandes clients.</string>
-		<key>NSBluetoothAlwaysUsageDescription</key>
-		<string>Ateliya utilise le Bluetooth pour se connecter à vos imprimantes thermiques et imprimer instantanément vos reçus et factures clients.</string>
-		<key>NSBluetoothPeripheralUsageDescription</key>
-		<string>Ateliya utilise le Bluetooth pour se connecter à vos imprimantes thermiques et imprimer instantanément vos reçus et factures clients.</string>
-		<key>FlutterDeepLinkingEnabled</key>
-		<true/>
-		<key>CFBundleURLTypes</key>
-		<array>
-			<dict>
-				<key>CFBundleTypeRole</key>
-				<string>Editor</string>
-				<key>CFBundleURLName</key>
-				<string>redirectionurl.ateliya.com</string>
-				<key>CFBundleURLSchemes</key>
-				<array>
-					<string>ateliya</string>
-				</array>
-			</dict>
-		</array>
-		<key>LSApplicationQueriesSchemes</key>
-		<array>
-			<string>itms-apps</string>
-		</array>
-		<key>UIStatusBarHidden</key>
+		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
-		<!-- Pour que l'application reçoive et traite les notifications push (FCM/APNs)
-		     même fermée ou en arrière-plan. Ne suffit pas à lui seul : il faut aussi
-		     activer la capacité "Push Notifications" dans Xcode (Signing & Capabilities),
-		     ce qui crée Runner.entitlements et l'aps-environment nécessaires. -->
-		<key>UIBackgroundModes</key>
-		<array>
-			<string>remote-notification</string>
-		</array>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>FlutterSceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
 	</dict>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UIStatusBarHidden</key>
+	<false/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
 </plist>
