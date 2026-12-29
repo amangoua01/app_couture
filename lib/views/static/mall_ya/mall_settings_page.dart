@@ -343,6 +343,52 @@ class _ReseauxTab extends StatelessWidget {
                   : null,
           onPressed: ctl.saveReseaux,
         ),
+        const Gap(32),
+        const _SectionHeader(
+          icon: Icons.ads_click_rounded,
+          color: AppColors.secondary,
+          title: 'Pixels publicitaires',
+          subtitle:
+              'Suivez vos campagnes Facebook/Instagram et TikTok sur votre boutique.',
+        ),
+        const Gap(16),
+        _Card(
+          children: [
+            _SocialField(
+              icon: Icons.facebook_rounded,
+              color: const Color(0xFF1877F2),
+              label: 'Pixel Meta (Facebook/Instagram)',
+              controller: ctl.metaPixelIdCtl,
+              keyboardType: TextInputType.text,
+            ),
+            _SocialField(
+              icon: Icons.music_note_rounded,
+              color: AppColors.textDark,
+              label: 'Pixel TikTok',
+              controller: ctl.tiktokPixelIdCtl,
+              keyboardType: TextInputType.text,
+              isLast: true,
+            ),
+          ],
+        ),
+        const Gap(24),
+        CButton(
+          title: 'Enregistrer',
+          color: AppColors.secondary,
+          enabled: !ctl.saving,
+          icon:
+              ctl.saving
+                  ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                  : null,
+          onPressed: ctl.savePixels,
+        ),
       ],
     );
   }

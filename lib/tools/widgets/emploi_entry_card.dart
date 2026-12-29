@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ateliya/api/emploi_api.dart';
 import 'package:ateliya/data/models/annonce_emploi.dart';
 import 'package:ateliya/services/voix_guide.dart';
+import 'package:ateliya/tools/components/card_style.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/views/static/emploi/emploi_page.dart';
 import 'package:flutter/material.dart';
@@ -85,11 +86,14 @@ class _EmploiEntryCardState extends State<EmploiEntryCard> with WidgetsBindingOb
     final alerte = n != null;
     return Container(
       margin: const EdgeInsets.only(top: 12),
-      decoration: BoxDecoration(
-        color: alerte ? AppColors.secondary.withValues(alpha: 0.14) : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: alerte ? AppColors.secondary : AppColors.fieldBorder, width: alerte ? 1.5 : 1),
-      ),
+      decoration:
+          alerte
+              ? BoxDecoration(
+                color: AppColors.secondary.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.secondary, width: 1.5),
+              )
+              : CardStyle.bordered(radius: 18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: _ouvrir,

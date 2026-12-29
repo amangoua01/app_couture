@@ -3,10 +3,11 @@ import 'package:ateliya/data/models/fichier_server.dart';
 import 'package:ateliya/data/models/modele_boutique.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/extensions/types/string.dart';
+import 'package:ateliya/tools/components/field_popup.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
+import 'package:ateliya/tools/widgets/inputs/c_drop_down_form_field.dart';
 import 'package:ateliya/tools/widgets/inputs/c_text_form_field.dart';
 import 'package:ateliya/views/controllers/transfert_stock/edition_transfert_stock_vctl.dart';
-import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
@@ -100,8 +101,7 @@ class EditionTransfertStockPage extends StatelessWidget {
                                 ],
                               ),
                               const Gap(16),
-                              DropdownSearch<Boutique>(
-                                enabled: true,
+                              CDropDownFormField<Boutique>(
                                 items: (filter, _) => ctl.boutiques.where((b) {
                                   return (b.libelle.value)
                                       .toLowerCase()
@@ -110,26 +110,12 @@ class EditionTransfertStockPage extends StatelessWidget {
                                 selectedItem: ctl.selectedBoutique,
                                 compareFn: (a, b) => a.id == b.id,
                                 itemAsString: (v) => v.libelle.value,
-                                popupProps: const PopupProps.menu(
+                                labelText: 'Sélectionner une boutique',
+                                require: true,
+                                margin: EdgeInsets.zero,
+                                popupProps: FieldPopup.menu<Boutique>(
                                   showSearchBox: true,
-                                  searchFieldProps: TextFieldProps(
-                                    decoration: InputDecoration(
-                                      hintText: 'Rechercher une boutique...',
-                                      prefixIcon: Icon(Icons.search),
-                                    ),
-                                  ),
-                                ),
-                                decoratorProps: const DropDownDecoratorProps(
-                                  decoration: InputDecoration(
-                                    labelText: 'Sélectionner une boutique *',
-                                    border: OutlineInputBorder(),
-                                    contentPadding: EdgeInsets.symmetric(
-                                        horizontal: 14, vertical: 12),
-                                  ),
-                                ),
-                                suffixProps: const DropdownSuffixProps(
-                                  clearButtonProps:
-                                      ClearButtonProps(isVisible: true),
+                                  searchHint: 'Rechercher une boutique...',
                                 ),
                                 onChanged: (v) => ctl.setSelectedBoutique(v),
                               ),
@@ -245,7 +231,7 @@ class EditionTransfertStockPage extends StatelessWidget {
                   ],
                 ),
                 const Gap(16),
-                DropdownSearch<ModeleBoutique>(
+                CDropDownFormField<ModeleBoutique>(
                   items: (filter, _) => ctl.allVariantes
                       .where((v) =>
                           (v.modele?.libelle?.value ?? '')
@@ -263,26 +249,15 @@ class EditionTransfertStockPage extends StatelessWidget {
                     final stock = ' (stock : ${v.quantite ?? 0})';
                     return '$nom$taille$stock';
                   },
-                  popupProps: PopupProps.menu(
+                  labelText: 'Sélectionner l\'article',
+                  require: true,
+                  margin: EdgeInsets.zero,
+                  popupProps: FieldPopup.menu<ModeleBoutique>(
                     showSearchBox: true,
-                    searchFieldProps: const TextFieldProps(
-                      decoration: InputDecoration(
-                        hintText: 'Rechercher par nom ou taille…',
-                        prefixIcon: Icon(Icons.search),
-                      ),
-                    ),
+                    searchHint: 'Rechercher par nom ou taille…',
                     itemBuilder: (_, item, isSelected, __) =>
                         _ArticleDropdownItem(
                             item: item, isSelected: isSelected),
-                  ),
-                  decoratorProps: const DropDownDecoratorProps(
-                    decoration: InputDecoration(
-                      labelText: 'Sélectionner l\'article *',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  suffixProps: const DropdownSuffixProps(
-                    clearButtonProps: ClearButtonProps(isVisible: true),
                   ),
                   onChanged: (v) => setState(() => selectedModele = v),
                 ),

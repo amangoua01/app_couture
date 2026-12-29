@@ -40,4 +40,24 @@ class TailleStandardApi extends WebController {
       return DataResponse.error(stackTrace: st, systemError: e);
     }
   }
+
+  /// Crée une taille visible seulement par mon entreprise (les tailles par
+  /// défaut, elles, sont déjà partagées par tout le monde).
+  Future<DataResponse<TailleStandard>> create(String libelle) async {
+    try {
+      final response = await client.post(
+        urlBuilder(),
+        headers: authHeaders,
+        body: jsonEncode({"libelle": libelle}),
+      );
+      final json = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        return DataResponse.success(data: TailleStandard.fromJson(json['data']));
+      } else {
+        return DataResponse.error(message: json['message'] ?? "Erreur lors de la création");
+      }
+    } catch (e, st) {
+      return DataResponse.error(stackTrace: st, systemError: e);
+    }
+  }
 }

@@ -5,6 +5,7 @@ import 'package:ateliya/data/models/client.dart';
 import 'package:ateliya/data/models/ligne_entres.dart';
 import 'package:ateliya/data/models/ligne_reservations.dart';
 import 'package:ateliya/data/models/modele.dart';
+import 'package:ateliya/data/models/modele_boutique_image.dart';
 import 'package:ateliya/data/models/paiement_boutique_lignes.dart';
 import 'package:ateliya/data/models/user.dart';
 import 'package:ateliya/tools/extensions/types/map.dart';
@@ -33,6 +34,9 @@ class ModeleBoutique extends ModelJson<ModeleBoutique> {
   int? color;
   bool? haveCommission;
   String? codeBarre;
+
+  /// Photos supplémentaires (en plus de celle du modèle de base).
+  List<ModeleBoutiqueImage> images = [];
 
   ModeleBoutique({
     this.quantite,
@@ -106,6 +110,12 @@ class ModeleBoutique extends ModelJson<ModeleBoutique> {
         json['createdBy'] != null ? User.fromJson(json['createdBy']) : null;
     color = json['couleur'].toString().toInt();
     codeBarre = json['codeBar'];
+    images = (json['images'] is List)
+        ? (json['images'] as List)
+            .whereType<Map<String, dynamic>>()
+            .map(ModeleBoutiqueImage.fromJson)
+            .toList()
+        : [];
   }
 
   @override

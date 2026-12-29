@@ -239,6 +239,14 @@ class _LigneCard extends StatelessWidget {
             selected: ligne.modele,
             onChanged: (m) => ctl.setModele(index, m),
           ),
+          if (ligne.modele != null) ...[
+            const Gap(12),
+            _Label(
+              'Photos supplémentaires (${ligne.images.length}/2)',
+            ),
+            const Gap(6),
+            _PhotosSupplementairesLigne(index: index, ligne: ligne, ctl: ctl),
+          ],
           const Gap(14),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -407,6 +415,99 @@ BoxDecoration _fieldDecoration({bool error = false}) => BoxDecoration(
         error ? AppColors.danger.withValues(alpha: 0.5) : AppColors.fieldBorder,
   ),
 );
+
+/// Photos déjà rattachées au modèle boutique choisi sur cette ligne (en plus
+/// de la photo de base) : visibles et modifiables ici, pour les deux modes
+/// (nouveauté comme promotion), sans repasser par la fiche article.
+class _PhotosSupplementairesLigne extends StatelessWidget {
+  final int index;
+  final LigneLot ligne;
+  final MallLotVctl ctl;
+  const _PhotosSupplementairesLigne({
+    required this.index,
+    required this.ligne,
+    required this.ctl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 70,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: ligne.images.length + 1,
+        separatorBuilder: (_, __) => const Gap(10),
+        itemBuilder: (context, i) {
+          if (i == ligne.images.length) return _ajouterTile();
+          return _miniPhoto(i);
+        },
+      ),
+    );
+  }
+
+  Widget _miniPhoto(int imageIndex) {
+    final url = ligne.images[imageIndex].fullUrl;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 70,
+          height: 70,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(14),
+            image: url == null
+                ? null
+                : DecorationImage(image: NetworkImage(url), fit: BoxFit.cover),
+          ),
+        ),
+        Positioned(
+          top: -6,
+          right: -6,
+          child: GestureDetector(
+            onTap: ligne.isSavingImage
+                ? null
+                : () => ctl.retirerImageLigne(index, imageIndex),
+            child: Container(
+              width: 20,
+              height: 20,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+              child: const Icon(Icons.close_rounded, size: 13, color: Colors.white),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _ajouterTile() {
+    final actif = ctl.peutAjouterImage(index) && !ligne.isSavingImage;
+    return GestureDetector(
+      onTap: actif ? () => ctl.ajouterImageLigne(index) : null,
+      child: Container(
+        width: 70,
+        height: 70,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.secondary.withValues(alpha: actif ? 0.1 : 0.05),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: AppColors.secondary.withValues(alpha: actif ? 0.5 : 0.2),
+            width: 1.4,
+          ),
+        ),
+        child: ligne.isSavingImage
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.secondary),
+              )
+            : Icon(Icons.add_rounded, color: actif ? AppColors.secondary : AppColors.textMuted),
+      ),
+    );
+  }
+}
 
 class _PhotoHint extends StatelessWidget {
   const _PhotoHint();

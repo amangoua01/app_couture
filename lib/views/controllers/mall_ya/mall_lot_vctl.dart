@@ -1,13 +1,19 @@
 import 'dart:io';
 import 'package:ateliya/api/mall_api.dart';
+import 'package:ateliya/api/modele_boutique_api.dart';
 import 'package:ateliya/data/models/mall_modele_boutique.dart';
+import 'package:ateliya/data/models/modele_boutique_image.dart';
 import 'package:ateliya/tools/extensions/future.dart';
+import 'package:ateliya/tools/widgets/inputs/c_bottom_image_picker.dart';
 import 'package:ateliya/tools/widgets/messages/c_snackbar.dart';
 import 'package:ateliya/views/controllers/abstract/auth_view_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 enum LotMode { nouveaute, promotion }
+
+/// Même limite que pour un article classique : garder l'écran simple.
+const _maxImagesSupplementaires = 2;
 
 /// Une ligne d'un lot (identique à la ligne du formulaire web).
 class LigneLot {
@@ -20,6 +26,12 @@ class LigneLot {
   DateTime? dateFin;
   bool actif = true;
 
+  /// Photos supplémentaires déjà rattachées au modèle boutique choisi (table
+  /// de liaison ModeleBoutiqueImage) : affichées et modifiables ici aussi,
+  /// pour ne pas forcer un aller-retour vers la fiche article.
+  List<ModeleBoutiqueImage> images = [];
+  bool isSavingImage = false;
+
   void dispose() {
     qteCtrl.dispose();
     prixCtrl.dispose();
@@ -29,6 +41,7 @@ class LigneLot {
 
 class MallLotVctl extends AuthViewController {
   final _api = MallApi();
+  final _modeleBoutiqueApi = ModeleBoutiqueApi();
   final LotMode mode;
   final List<MallModeleBoutique> modeles;
 
@@ -78,10 +91,56 @@ class MallLotVctl extends AuthViewController {
 
   void setModele(int index, MallModeleBoutique? m) {
     lignes[index].modele = m;
+    lignes[index].images = List.of(m?.images ?? []);
     if (m != null && lignes[index].prixCtrl.text.isEmpty) {
       lignes[index].prixCtrl.text = m.prix.split('.').first;
     }
     update();
+  }
+
+  bool peutAjouterImage(int index) =>
+      lignes[index].images.length < _maxImagesSupplementaires;
+
+  Future<void> ajouterImageLigne(int index) async {
+    final l = lignes[index];
+    if (l.modele == null || !peutAjouterImage(index) || l.isSavingImage) return;
+    final file = await CBottomImagePicker.show();
+    if (file == null) return;
+
+    l.isSavingImage = true;
+    update();
+    try {
+      final res = await _modeleBoutiqueApi.addImages(l.modele!.id, [file]).load();
+      if (res.status && res.data != null) {
+        l.images = res.data!.images;
+      } else {
+        CSnackbar.show(message: res.message, isSuccess: false);
+      }
+    } finally {
+      l.isSavingImage = false;
+      update();
+    }
+  }
+
+  Future<void> retirerImageLigne(int index, int imageIndex) async {
+    final l = lignes[index];
+    if (l.isSavingImage) return;
+    final image = l.images[imageIndex];
+    if (image.id == null) return;
+
+    l.isSavingImage = true;
+    update();
+    try {
+      final res = await _modeleBoutiqueApi.deleteImage(image.id!).load();
+      if (res.status) {
+        l.images.removeAt(imageIndex);
+      } else {
+        CSnackbar.show(message: res.message, isSuccess: false);
+      }
+    } finally {
+      l.isSavingImage = false;
+      update();
+    }
   }
 
   void setImage(int index, File? f) {

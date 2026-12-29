@@ -6,6 +6,8 @@ import 'package:ateliya/data/models/fichier_server.dart';
 import 'package:ateliya/data/models/ligne_mesure.dart';
 import 'package:ateliya/data/models/mesure.dart';
 import 'package:ateliya/data/models/paiement_facture.dart';
+import 'package:ateliya/tools/components/card_style.dart';
+import 'package:ateliya/tools/components/field_border.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/extensions/types/double.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
@@ -610,17 +612,7 @@ class _DetailCommandPageState extends State<DetailCommandPage> {
   Widget _buildCard({required Widget child}) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: CardStyle.bordered(radius: 16),
       child: child,
     );
   }
@@ -977,9 +969,9 @@ class _DetailCommandPageState extends State<DetailCommandPage> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: "Montant total",
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+                      border: FieldBorder.enabled,
+                      enabledBorder: FieldBorder.enabled,
+                      focusedBorder: FieldBorder.focused,
                     ),
                   ),
                   const Gap(15),

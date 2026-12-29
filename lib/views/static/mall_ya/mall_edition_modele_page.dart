@@ -80,9 +80,11 @@ class MallEditionModelePage extends StatelessWidget {
                       icon: Icons.fiber_new_rounded,
                       iconColor: AppColors.primary,
                       title: 'Nouveauté',
-                      subtitle:
-                          'Mettre en avant ce modèle dans la section Nouveautés',
+                      subtitle: ctl.isPromotion
+                          ? 'Désactivez "Promotion" pour activer ceci'
+                          : 'Mettre en avant ce modèle dans la section Nouveautés',
                       value: ctl.isNouveaute,
+                      enabled: !ctl.isPromotion,
                       onChanged: ctl.toggleNouveaute,
                     ),
                     const Divider(height: 20),
@@ -100,8 +102,11 @@ class MallEditionModelePage extends StatelessWidget {
                       icon: Icons.local_offer_rounded,
                       iconColor: AppColors.secondary,
                       title: 'Promotion',
-                      subtitle: 'Activer une réduction pour ce modèle',
+                      subtitle: ctl.isNouveaute
+                          ? 'Désactivez "Nouveauté" pour activer ceci'
+                          : 'Activer une réduction pour ce modèle',
                       value: ctl.isPromotion,
+                      enabled: !ctl.isNouveaute,
                       onChanged: ctl.togglePromotion,
                     ),
                   ],
@@ -142,18 +147,123 @@ class MallEditionModelePage extends StatelessWidget {
                   ],
                 ),
               ),
+              const Gap(12),
+
+              // Photos supplémentaires : pour que le client voie l'article
+              // sous 2-3 angles sur sa fiche Mall, pas qu'une seule photo.
+              // Modifiables seulement pour une Nouveauté : pour une simple
+              // Promotion, on affiche juste celles déjà ajoutées depuis la
+              // fiche article (pas de gestion en double).
+              _SectionCard(
+                title: 'Photos supplémentaires',
+                subtitle: ctl.isNouveaute
+                    ? "D'autres angles ou couleurs, en plus de la photo ci-dessus"
+                    : "Déjà ajoutées depuis la fiche article. Activez \"Nouveauté\" pour les modifier ici.",
+                child: _PhotosSupplementaires(ctl),
+              ),
               const Gap(24),
 
               CButton(
                 title: 'Enregistrer',
                 color: AppColors.primary,
                 fontWeight: FontWeight.w700,
-                onPressed: ctl.save,
+                isLoading: ctl.isSaving,
+                onPressed: ctl.isSaving ? null : ctl.save,
               ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _PhotosSupplementaires extends StatelessWidget {
+  final MallEditionModeleVctl ctl;
+  const _PhotosSupplementaires(this.ctl);
+
+  @override
+  Widget build(BuildContext context) {
+    if (ctl.images.isEmpty && !ctl.isNouveaute) {
+      return const Text(
+        "Aucune photo supplémentaire pour cet article.",
+        style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+      );
+    }
+    final itemCount = ctl.images.length + (ctl.isNouveaute ? 1 : 0);
+    return SizedBox(
+      height: 76,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: itemCount,
+        separatorBuilder: (_, __) => const Gap(10),
+        itemBuilder: (context, index) {
+          if (index == ctl.images.length) return _ajouterTile();
+          return _miniPhoto(index);
+        },
+      ),
+    );
+  }
+
+  Widget _miniPhoto(int index) {
+    final url = ctl.images[index].fullUrl;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 76,
+          height: 76,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(16),
+            image: url == null
+                ? null
+                : DecorationImage(image: NetworkImage(url), fit: BoxFit.cover),
+          ),
+        ),
+        if (ctl.isNouveaute)
+          Positioned(
+            top: -6,
+            right: -6,
+            child: GestureDetector(
+              onTap: ctl.isSavingImage ? null : () => ctl.retirerImage(index),
+              child: Container(
+                width: 22,
+                height: 22,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                child: const Icon(Icons.close_rounded, size: 14, color: Colors.white),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _ajouterTile() {
+    final actif = ctl.peutAjouterImage && !ctl.isSavingImage;
+    return GestureDetector(
+      onTap: actif ? ctl.ajouterImage : null,
+      child: Container(
+        width: 76,
+        height: 76,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.secondary.withValues(alpha: actif ? 0.1 : 0.05),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.secondary.withValues(alpha: actif ? 0.5 : 0.2),
+            width: 1.4,
+          ),
+        ),
+        child: ctl.isSavingImage
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.secondary),
+              )
+            : Icon(Icons.add_rounded, color: actif ? AppColors.secondary : AppColors.textMuted),
+      ),
     );
   }
 }
@@ -213,6 +323,7 @@ class _ToggleRow extends StatelessWidget {
   final String subtitle;
   final bool value;
   final void Function(bool) onChanged;
+  final bool enabled;
 
   const _ToggleRow({
     required this.icon,
@@ -221,49 +332,53 @@ class _ToggleRow extends StatelessWidget {
     required this.subtitle,
     required this.value,
     required this.onChanged,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: iconColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(10),
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: iconColor, size: 18),
           ),
-          child: Icon(icon, color: iconColor, size: 18),
-        ),
-        const Gap(12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                  color: AppColors.primaryDark,
+          const Gap(12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    color: AppColors.primaryDark,
+                  ),
                 ),
-              ),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textMuted,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        Switch.adaptive(
-          value: value,
-          onChanged: onChanged,
-          activeThumbColor: AppColors.primary,
-        ),
-      ],
+          Switch.adaptive(
+            value: value,
+            onChanged: enabled ? onChanged : null,
+            activeThumbColor: AppColors.primary,
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:ateliya/api/facture_api.dart';
 import 'package:ateliya/data/models/mesure.dart';
+import 'package:ateliya/tools/components/field_border.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/constants/mode_paiement_enum.dart';
 import 'package:ateliya/tools/extensions/types/double.dart';
@@ -164,21 +165,9 @@ class _PaiementDialogState extends State<PaiementDialog> {
                     suffixText: "FCFA",
                     prefixIcon: const Icon(Icons.attach_money,
                         color: AppColors.primary),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide:
-                          const BorderSide(color: AppColors.fieldBorder),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide:
-                          const BorderSide(color: AppColors.fieldBorder),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide:
-                          const BorderSide(color: AppColors.primary, width: 2),
-                    ),
+                    border: FieldBorder.enabled,
+                    enabledBorder: FieldBorder.enabled,
+                    focusedBorder: FieldBorder.focused,
                     filled: true,
                     fillColor: Colors.white,
                     contentPadding: const EdgeInsets.symmetric(
@@ -250,10 +239,6 @@ class _PaiementDialogState extends State<PaiementDialog> {
                     });
                   },
                   require: false,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.fieldBorder),
-                  ),
                 ),
               ],
             ),

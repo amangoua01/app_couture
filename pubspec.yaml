@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.7.2+48
+version: 1.7.3+49
 
 environment:
   sdk: '>=3.7.0 <4.0.0'
@@ -77,13 +77,13 @@ dependencies:
   flutter_thermal_printer: ^1.2.4
   audioplayers: ^6.5.1
   mask_text_input_formatter: ^2.9.0
-  permission_handler: ^11.3.1
+  permission_handler: ^12.0.1
   flutter_colorpicker: ^1.1.0
   flutter_in_store_app_version_checker: ^1.11.0
   flutter_scrolling_fab_animated: ^0.1.5
   image: ^4.5.4
   country_flags: ^4.1.2
-  simple_barcode_scanner: ^0.3.0
+  simple_barcode_scanner: ^0.6.0
   app_links: ^6.4.1
   share_plus: ^10.1.4
   qr_code_scanner_plus: ^2.1.2
@@ -133,6 +133,11 @@ flutter_native_splash:
 
 # The following section is specific to Flutter packages.
 flutter:
+  config:
+    enable-swift-package-manager: false
+    # LLDB se fige au lancement en debug sur iPhone (Flutter 3.47.7, Xcode 27.3) :
+    # on passe par Xcode. À retirer quand une version de Flutter l'aura corrigé.
+    enable-lldb-debugging: false
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

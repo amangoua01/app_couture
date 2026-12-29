@@ -1,6 +1,7 @@
 import 'package:ateliya/tools/widgets/empty_page.dart';
 import 'package:ateliya/data/models/mall_modele_boutique.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
+import 'package:ateliya/tools/widgets/messages/c_snackbar.dart';
 import 'package:ateliya/tools/widgets/swipe_tabs.dart';
 import 'package:ateliya/views/controllers/mall_ya/mall_modeles_vctl.dart';
 import 'package:ateliya/views/static/mall_ya/mall_detail_modele_page.dart';
@@ -227,7 +228,7 @@ class MallModelesPage extends StatelessWidget {
         return Scaffold(
           backgroundColor: AppColors.scaffoldBg,
           body: SwipeTabs<int>(
-            values: const [0, 1, 2],
+            values: const [0, 1],
             selection: ctl.tabIndex,
             onChanged: ctl.setTab,
             child: CustomScrollView(
@@ -235,7 +236,7 @@ class MallModelesPage extends StatelessWidget {
               slivers: [
                 SliverAppBar(
                   pinned: true,
-                  expandedHeight: 180,
+                  expandedHeight: 232,
                   backgroundColor: AppColors.primaryDark,
                   automaticallyImplyLeading: false,
                   flexibleSpace: FlexibleSpaceBar(
@@ -247,11 +248,11 @@ class MallModelesPage extends StatelessWidget {
                         ),
                       ),
                       padding: EdgeInsets.fromLTRB(16, topPadding + 56, 16, 20),
-                      child: const Column(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Gap(12),
-                          Text(
+                          const Gap(12),
+                          const Text(
                             'Mes modèles',
                             style: TextStyle(
                               fontSize: 22,
@@ -261,15 +262,17 @@ class MallModelesPage extends StatelessWidget {
                               letterSpacing: -0.5,
                             ),
                           ),
-                          Gap(4),
-                          Text(
+                          const Gap(4),
+                          const Text(
                             'Gérez la visibilité de vos modèles sur le Mall.',
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.white54,
                             ),
                           ),
-                          Gap(16),
+                          const Gap(14),
+                          _BoutiqueSelector(ctl: ctl),
+                          const Gap(4),
                         ],
                       ),
                     ),
@@ -392,20 +395,14 @@ class MallModelesPage extends StatelessWidget {
                       child: Row(
                         children: [
                           _TabBtn(
-                            label: 'Tous',
+                            label: 'Nouveautés',
                             index: 0,
                             current: ctl.tabIndex,
                             onTap: ctl.setTab,
                           ),
                           _TabBtn(
-                            label: 'Nouveautés',
-                            index: 1,
-                            current: ctl.tabIndex,
-                            onTap: ctl.setTab,
-                          ),
-                          _TabBtn(
                             label: 'Promotions',
-                            index: 2,
+                            index: 1,
                             current: ctl.tabIndex,
                             onTap: ctl.setTab,
                           ),
@@ -417,122 +414,48 @@ class MallModelesPage extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.04),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: TextField(
-                              onChanged: ctl.setSearch,
-                              decoration: InputDecoration(
-                                hintText: 'Rechercher...',
-                                hintStyle: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textMuted,
-                                ),
-                                prefixIcon: const Icon(
-                                  Icons.search_rounded,
-                                  color: AppColors.textMuted,
-                                  size: 20,
-                                ),
-                                suffixIcon:
-                                    ctl.searchQuery.isNotEmpty
-                                        ? IconButton(
-                                          icon: const Icon(
-                                            Icons.close_rounded,
-                                            size: 18,
-                                            color: AppColors.textMuted,
-                                          ),
-                                          onPressed: () => ctl.setSearch(''),
-                                        )
-                                        : null,
-                                border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                              ),
-                            ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: TextField(
+                        onChanged: ctl.setSearch,
+                        decoration: InputDecoration(
+                          hintText: 'Rechercher...',
+                          hintStyle: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textMuted,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search_rounded,
+                            color: AppColors.textMuted,
+                            size: 20,
+                          ),
+                          suffixIcon:
+                              ctl.searchQuery.isNotEmpty
+                                  ? IconButton(
+                                    icon: const Icon(
+                                      Icons.close_rounded,
+                                      size: 18,
+                                      color: AppColors.textMuted,
+                                    ),
+                                    onPressed: () => ctl.setSearch(''),
+                                  )
+                                  : null,
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 14,
                           ),
                         ),
-                        const Gap(8),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.04),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: PopupMenuButton<int?>(
-                            onSelected: ctl.setBoutique,
-                            initialValue: ctl.selectedBoutiqueId,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            itemBuilder:
-                                (_) => [
-                                  const PopupMenuItem(
-                                    value: null,
-                                    child: Text(
-                                      'Toutes les boutiques',
-                                      style: TextStyle(fontSize: 13),
-                                    ),
-                                  ),
-                                  ...ctl.boutiqueOptions.map(
-                                    (b) => PopupMenuItem(
-                                      value: b.id,
-                                      child: Text(
-                                        b.libelle,
-                                        style: const TextStyle(fontSize: 13),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 14,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.storefront_rounded,
-                                    size: 20,
-                                    color:
-                                        ctl.selectedBoutiqueId != null
-                                            ? AppColors.primary
-                                            : AppColors.textMuted,
-                                  ),
-                                  const Gap(4),
-                                  Icon(
-                                    Icons.arrow_drop_down_rounded,
-                                    size: 18,
-                                    color:
-                                        ctl.selectedBoutiqueId != null
-                                            ? AppColors.primary
-                                            : AppColors.textMuted,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -578,35 +501,132 @@ class MallModelesPage extends StatelessWidget {
                 icon: Icons.auto_awesome,
                 label: 'Nouveauté',
                 color: AppColors.primary,
-                onTap:
-                    ctl.modeles.isEmpty
-                        ? null
-                        : () async {
-                          final res = await Get.to(
-                            () => MallLotNouveautesPage(modeles: ctl.modeles),
-                          );
-                          if (res == true) ctl.loadModeles();
-                        },
+                loading: ctl.loadingModeles && ctl.modeles.isEmpty,
+                onTap: () async {
+                  if (ctl.loadingModeles && ctl.modeles.isEmpty) return;
+                  final lot = ctl.modelesBoutiqueActive;
+                  if (lot.isEmpty) {
+                    CSnackbar.show(
+                      message: ctl.selectedBoutiqueId != null
+                          ? "Aucun modèle pour cette boutique."
+                          : "Aucun modèle disponible pour l'instant.",
+                    );
+                    return;
+                  }
+                  final res = await Get.to(
+                    () => MallLotNouveautesPage(modeles: lot),
+                  );
+                  if (res == true) await ctl.refreshApresLot();
+                },
               ),
               const Gap(10),
               _FabAction(
                 icon: Icons.local_offer_rounded,
                 label: 'Promotion',
                 color: AppColors.secondary,
-                onTap:
-                    ctl.modeles.isEmpty
-                        ? null
-                        : () async {
-                          final res = await Get.to(
-                            () => MallLotPromotionsPage(modeles: ctl.modeles),
-                          );
-                          if (res == true) ctl.loadModeles();
-                        },
+                loading: ctl.loadingModeles && ctl.modeles.isEmpty,
+                onTap: () async {
+                  if (ctl.loadingModeles && ctl.modeles.isEmpty) return;
+                  final lot = ctl.modelesBoutiqueActive;
+                  if (lot.isEmpty) {
+                    CSnackbar.show(
+                      message: ctl.selectedBoutiqueId != null
+                          ? "Aucun modèle pour cette boutique."
+                          : "Aucun modèle disponible pour l'instant.",
+                    );
+                    return;
+                  }
+                  final res = await Get.to(
+                    () => MallLotPromotionsPage(modeles: lot),
+                  );
+                  if (res == true) await ctl.refreshApresLot();
+                },
               ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// Affiche clairement la boutique active : les nouveautés/promotions créées
+/// via les boutons flottants s'appliquent à cette boutique, donc il faut que
+/// ce soit visible d'un coup d'œil, pas juste une icône discrète.
+class _BoutiqueSelector extends StatelessWidget {
+  final MallModelesVctl ctl;
+  const _BoutiqueSelector({required this.ctl});
+
+  @override
+  Widget build(BuildContext context) {
+    final current = ctl.boutiqueOptions
+        .where((b) => b.id == ctl.selectedBoutiqueId)
+        .firstOrNull;
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: PopupMenuButton<int?>(
+        onSelected: ctl.setBoutique,
+        initialValue: ctl.selectedBoutiqueId,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        itemBuilder:
+            (_) => [
+              const PopupMenuItem(
+                value: null,
+                child: Text(
+                  'Toutes les boutiques',
+                  style: TextStyle(fontSize: 13),
+                ),
+              ),
+              ...ctl.boutiqueOptions.map(
+                (b) => PopupMenuItem(
+                  value: b.id,
+                  child: Text(b.libelle, style: const TextStyle(fontSize: 13)),
+                ),
+              ),
+            ],
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Icon(
+                Icons.storefront_rounded,
+                size: 18,
+                color: current != null ? AppColors.primary : AppColors.textMuted,
+              ),
+              const Gap(8),
+              Expanded(
+                child: Text(
+                  current?.libelle ?? 'Toutes les boutiques',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: current != null ? AppColors.primaryDark : AppColors.textMuted,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.arrow_drop_down_rounded,
+                size: 18,
+                color: current != null ? AppColors.primary : AppColors.textMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -723,7 +743,10 @@ class _ModeleTile extends StatelessWidget {
                     ),
                 ],
                 const Gap(4),
-                Row(
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 4,
                   children: [
                     Text(
                       '${fmt.format(prix)} FCFA',
@@ -733,13 +756,14 @@ class _ModeleTile extends StatelessWidget {
                         color: AppColors.secondary,
                       ),
                     ),
-                    const Gap(6),
                     if (item.isNouveaute)
                       const _Badge(label: 'Nouveau', color: AppColors.primary),
                     if (item.isPromotion)
                       const _Badge(label: 'Promo', color: AppColors.secondary),
                     if (item.isSurMesure == true)
                       const _Badge(label: 'Sur mesure', color: AppColors.green),
+                    if (item.images.isNotEmpty)
+                      _PhotosBadge(count: item.images.length),
                   ],
                 ),
               ],
@@ -761,6 +785,44 @@ class _ModeleTile extends StatelessWidget {
       size: 28,
     ),
   );
+}
+
+/// Signale que l'article a des photos supplémentaires au-delà de la photo de
+/// base, pour que le marchand sache lesquels sont déjà prêts à être mis en
+/// avant sans avoir à ouvrir chaque fiche.
+class _PhotosBadge extends StatelessWidget {
+  final int count;
+  const _PhotosBadge({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.textMuted.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.photo_library_rounded,
+            size: 10,
+            color: AppColors.textMuted,
+          ),
+          const SizedBox(width: 3),
+          Text(
+            '+$count',
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Badge extends StatelessWidget {
@@ -795,47 +857,59 @@ class _FabAction extends StatelessWidget {
   final Color color;
   final VoidCallback? onTap;
 
+  /// Affiche un petit spinner à la place de l'icône le temps du tout premier
+  /// chargement, pour qu'on comprenne que le bouton répond (juste pas encore
+  /// prêt) plutôt que de le griser sans explication.
+  final bool loading;
+
   const _FabAction({
     required this.icon,
     required this.label,
     required this.color,
     required this.onTap,
+    this.loading = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Opacity(
-        opacity: onTap == null ? 0.4 : 1.0,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: 0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: 0.3),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            loading
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : Icon(icon, color: Colors.white, size: 16),
+            const Gap(6),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
               ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: Colors.white, size: 16),
-              const Gap(6),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

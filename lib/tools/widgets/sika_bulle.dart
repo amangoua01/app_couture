@@ -24,19 +24,34 @@ class SikaBulle extends StatefulWidget {
 class _SikaBulleState extends State<SikaBulle> {
   bool _voix = true;
 
+  /// `null` tant que l'historique local n'a pas encore répondu ; `true` si l'utilisateur a déjà
+  /// vu cette consigne assez de fois pour qu'on arrête de la lui imposer.
+  bool? _maitrise;
+
+  /// Repasse à `true` si l'utilisateur rouvre lui-même une bulle repliée.
+  bool _deplie = false;
+
   @override
   void initState() {
     super.initState();
     VoixGuide.active().then((v) {
       if (mounted) setState(() => _voix = v);
     });
-    if (widget.actif) _parler();
+    _initMaitrise();
+  }
+
+  Future<void> _initMaitrise() async {
+    final deja = await VoixGuide.dejaMaitrise(widget.cle);
+    if (!deja) await VoixGuide.enregistrerVue(widget.cle);
+    if (!mounted) return;
+    setState(() => _maitrise = deja);
+    if (!deja && widget.actif) _parler();
   }
 
   @override
   void didUpdateWidget(SikaBulle ancien) {
     super.didUpdateWidget(ancien);
-    if (widget.actif && !ancien.actif) _parler();
+    if (widget.actif && !ancien.actif && _maitrise == false) _parler();
   }
 
   @override
@@ -52,8 +67,41 @@ class _SikaBulleState extends State<SikaBulle> {
     if (mounted) setState(() => _voix = !_voix);
   }
 
+  /// Affichage discret quand l'utilisateur connaît déjà cette consigne : juste de quoi la
+  /// rouvrir s'il en a besoin, sans occuper la place de la bulle complète.
+  Widget _buildReplie() {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: widget.compact ? 4 : 6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => setState(() => _deplie = true),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: AppColors.secondary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(AppIcons.sparkle, size: 14, color: AppColors.textMuted),
+              SizedBox(width: 6),
+              Text(
+                "Revoir l'aide de Sika",
+                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_maitrise == null) return const SizedBox.shrink();
+    if (_maitrise! && !_deplie) return _buildReplie();
+
     return Container(
       margin: EdgeInsets.symmetric(vertical: widget.compact ? 6 : 10),
       padding: widget.compact ? const EdgeInsets.fromLTRB(10, 8, 2, 8) : const EdgeInsets.fromLTRB(12, 12, 4, 10),

@@ -36,6 +36,10 @@ class MallSettingsVctl extends AuthViewController {
   final twitterCtl = TextEditingController();
   final youtubeCtl = TextEditingController();
 
+  // Pixels publicitaires : chaque boutique suit ses propres pubs Meta/TikTok.
+  final metaPixelIdCtl = TextEditingController();
+  final tiktokPixelIdCtl = TextEditingController();
+
   @override
   void onInit() {
     super.onInit();
@@ -63,6 +67,8 @@ class MallSettingsVctl extends AuthViewController {
       tiktokCtl,
       twitterCtl,
       youtubeCtl,
+      metaPixelIdCtl,
+      tiktokPixelIdCtl,
     ]) {
       c.dispose();
     }
@@ -97,6 +103,8 @@ class MallSettingsVctl extends AuthViewController {
     tiktokCtl.text = s.tiktok;
     twitterCtl.text = s.twitter;
     youtubeCtl.text = s.youtube;
+    metaPixelIdCtl.text = s.metaPixelId;
+    tiktokPixelIdCtl.text = s.tiktokPixelId;
   }
 
   Future<void> saveGeneral() async {
@@ -138,6 +146,13 @@ class MallSettingsVctl extends AuthViewController {
       'tiktok': tiktokCtl.text,
       'twitter': twitterCtl.text,
       'youtube': youtubeCtl.text,
+    });
+  }
+
+  Future<void> savePixels() async {
+    await _save({
+      'metaPixelId': metaPixelIdCtl.text.trim(),
+      'tiktokPixelId': tiktokPixelIdCtl.text.trim(),
     });
   }
 

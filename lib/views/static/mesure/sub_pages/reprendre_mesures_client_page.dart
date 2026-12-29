@@ -199,127 +199,131 @@ class _ClientHistoryView extends StatelessWidget {
                       return Container(
                         padding: const EdgeInsets.all(14),
                         decoration: CardStyle.decoration(),
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          item
-                                                  .piece
-                                                  .typeMesure
-                                                  ?.libelle
-                                                  .value ??
-                                              "Pièce",
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ),
-                                      if (i == 0 && ctl.pieces.length > 1) ...[
-                                        const Gap(8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 7,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.secondary,
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-                                          child: const Text(
-                                            "Récent",
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                  const Gap(4),
-                                  Text(
-                                    item.date != null
-                                        ? formatDate(item.date!, [
-                                          dd,
-                                          '/',
-                                          mm,
-                                          '/',
-                                          yyyy,
-                                        ])
-                                        : "Date inconnue",
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey[500],
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    item.piece.typeMesure?.libelle.value ??
+                                        "Pièce",
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
                                     ),
                                   ),
+                                ),
+                                if (i == 0 && ctl.pieces.length > 1) ...[
                                   const Gap(8),
-                                  if (item.piece.mensurations.isEmpty)
-                                    const Text(
-                                      "Taille standard",
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.secondary,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Text(
+                                      "Récent",
                                       style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.textMuted,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
                                       ),
-                                    )
-                                  else
-                                    Wrap(
-                                      spacing: 6,
-                                      runSpacing: 6,
-                                      children: [
-                                        for (final m in item.piece.mensurations)
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 3,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: CardStyle.pastel(
-                                                AppColors.primary,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                            ),
-                                            child: Text(
-                                              "${m.categorieMesure?.libelle ?? 'Mesure'} : ${m.taille}",
-                                              style: const TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.primary,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
+                                    ),
+                                  ),
+                                ],
+                                const Spacer(),
+                                Icon(
+                                  Icons.event_rounded,
+                                  size: 13,
+                                  color: Colors.grey[400],
+                                ),
+                                const Gap(4),
+                                Text(
+                                  item.date != null
+                                      ? formatDate(item.date!, [
+                                        dd,
+                                        '/',
+                                        mm,
+                                        '/',
+                                        yyyy,
+                                      ])
+                                      : "Date inconnue",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey[500],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Gap(10),
+                            if (item.piece.mensurations.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.only(bottom: 4),
+                                child: Text(
+                                  "Taille standard",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textMuted,
+                                  ),
+                                ),
+                              )
+                            else
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  for (final m in item.piece.mensurations)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: CardStyle.pastel(
+                                          AppColors.primary,
+                                        ),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        "${m.categorieMesure?.libelle ?? 'Mesure'} : ${m.taille}",
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
                                     ),
                                 ],
                               ),
-                            ),
-                            const Gap(10),
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.secondary,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                              ),
-                              onPressed:
-                                  () => Get.back(
-                                    result: ctl.buildDtoFrom(item.piece),
+                            const Gap(12),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.secondary,
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  padding: const EdgeInsets.symmetric(vertical: 11),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
-                              child: const Text(
-                                "Reconduire",
-                                style: TextStyle(fontSize: 12),
+                                ),
+                                onPressed:
+                                    () => Get.back(
+                                      result: ctl.buildDtoFrom(item.piece),
+                                    ),
+                                icon: const Icon(Icons.replay_rounded, size: 16),
+                                label: const Text(
+                                  "Reconduire ces mesures",
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
                             ),
                           ],

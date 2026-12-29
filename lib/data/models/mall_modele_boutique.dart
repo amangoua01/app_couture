@@ -1,4 +1,5 @@
 import 'package:ateliya/data/models/fichier_server.dart';
+import 'package:ateliya/data/models/modele_boutique_image.dart';
 
 class MallModeleInfo {
   final int id;
@@ -84,6 +85,7 @@ class MallModeleBoutique {
   final int? quantite;
   final String? taille;
   final List<MallPromotionNouveau> promotionNouveaus;
+  final List<ModeleBoutiqueImage> images;
 
   bool get isNouveaute =>
       promotionNouveaus.any((e) => e.isNouveau && e.isActive);
@@ -106,6 +108,7 @@ class MallModeleBoutique {
     this.quantite,
     this.taille,
     this.promotionNouveaus = const [],
+    this.images = const [],
   });
 
   factory MallModeleBoutique.fromJson(Map<String, dynamic> json) =>
@@ -131,6 +134,11 @@ class MallModeleBoutique {
         promotionNouveaus:
             (json['modeleBoutiquePromotionNouveaus'] as List? ?? [])
                 .map((e) => MallPromotionNouveau.fromJson(e))
+                .toList(),
+        images:
+            (json['images'] as List? ?? [])
+                .whereType<Map<String, dynamic>>()
+                .map(ModeleBoutiqueImage.fromJson)
                 .toList(),
       );
 }

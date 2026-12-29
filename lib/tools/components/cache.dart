@@ -9,7 +9,7 @@ abstract class Cache {
   static Future<bool> setString(String key, String value) async {
     try {
       var pref = await _getPrefs();
-      return pref.setString(key, value);
+      return await pref.setString(key, value);
     } catch (e) {
       return false;
     }
@@ -42,7 +42,7 @@ abstract class Cache {
   static Future<bool> setBool(String key, bool value) async {
     try {
       var pref = await _getPrefs();
-      return pref.setBool(key, value);
+      return await pref.setBool(key, value);
     } catch (e) {
       // Handle error
       return false;
@@ -50,7 +50,7 @@ abstract class Cache {
   }
 
   static Future<bool?> getBool(String key) async {
-    try {
+    try { 
       var pref = await _getPrefs();
       return pref.getBool(key);
     } catch (e) {
@@ -63,9 +63,9 @@ abstract class Cache {
     try {
       var pref = await _getPrefs();
       if (value == null) {
-        return pref.remove(key);
+        return await pref.remove(key);
       }
-      return pref.setString(key, value.toIso8601String());
+      return await pref.setString(key, value.toIso8601String());
     } catch (e) {
       // Handle error
       return false;
@@ -86,7 +86,7 @@ abstract class Cache {
   static Future<bool> remove(String key) async {
     try {
       var pref = await _getPrefs();
-      return pref.remove(key);
+      return await pref.remove(key);
     } catch (e) {
       return false;
     }
