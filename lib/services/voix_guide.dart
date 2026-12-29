@@ -22,6 +22,21 @@ abstract class VoixGuide {
     return (prefs.getStringList(_kDites) ?? const []).contains(cle);
   }
 
+  /// Nombre de fois où la bulle de [cle] a déjà été montrée à l'écran.
+  static Future<int> nombreDeVues(String cle) async =>
+      (await SharedPreferences.getInstance()).getInt('voix_guide.vues.$cle') ?? 0;
+
+  /// Enregistre un nouvel affichage de la bulle [cle].
+  static Future<void> enregistrerVue(String cle) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('voix_guide.vues.$cle', (prefs.getInt('voix_guide.vues.$cle') ?? 0) + 1);
+  }
+
+  /// Au-delà de [seuil] affichages, l'utilisateur connaît déjà cette consigne : la bulle ne
+  /// doit plus s'imposer automatiquement, pour ne pas l'encombrer.
+  static Future<bool> dejaMaitrise(String cle, {int seuil = 3}) async =>
+      (await nombreDeVues(cle)) >= seuil;
+
   /// Dit [texte] une seule fois pour [cle] (la clé est marquée avant de parler, pour qu'un
   /// double affichage de l'écran ne la répète pas). Rien si la voix est coupée.
   static Future<void> dire(String cle, String texte) async {
