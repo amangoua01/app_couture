@@ -86,6 +86,9 @@ class HomeWindowsVctl extends AuthViewController {
       loadUnreadCount();
     });
     AppReviewService.checkForUpdate();
+    // L'accueil est prêt (navigateur GetX disponible) : si on a été ouvert à
+    // froid pour une commande Mall urgente, l'alerte peut s'afficher.
+    NotificationService.checkAlerteAuLancement();
     super.onReady();
   }
 
