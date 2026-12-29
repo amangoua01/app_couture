@@ -61,7 +61,7 @@ class SettingsGroup extends StatelessWidget {
     }
 
     return Container(
-      decoration: CardStyle.decoration(),
+      decoration: CardStyle.bordered(radius: CardStyle.radius),
       clipBehavior: Clip.antiAlias,
       child: Column(children: lignes),
     );

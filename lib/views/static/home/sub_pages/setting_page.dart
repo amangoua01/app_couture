@@ -45,68 +45,116 @@ class SettingPage extends StatelessWidget {
               onSelectionChanged: () => ctl.update(),
               onNotifRefresh: () => ctl.loadUnreadCount(),
             ),
-            body: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // La boutique en ligne passe avant tout le reste : c'est
-                  // la fonction la plus facile à manquer.
-                  if (!isSearching && ctl.user.isAdmin) ...[
-                    MallEntryCard(code: ctl.user.entreprise?.codeMarchand),
-                    const Gap(16),
-                  ],
-                  if (!isSearching) ...[
-                    UnifiedProfileHeader(ctl: ctl),
-                    const Gap(16),
-                    QuickProfileCard(
-                      name: ctl.user.fullName,
-                      onTap:
-                          () => Get.to(() => const ProfilPage())?.then((e) {
-                            if (e is User) {
-                              ctl.user = e;
-                              ctl.update();
-                            }
-                          }),
-                    ),
-                    const Gap(20),
-                  ],
-                  SettingsSearchField(
-                    controller: ctl.searchCtl,
-                    onChanged: ctl.onSearchChanged,
-                  ),
-                  const Gap(24),
-                  if (visibleSections.isEmpty)
-                    const _NoSettingResult()
-                  else
-                    for (final item in visibleSections) ...[
-                      if (item.section.label != null) ...[
-                        SettingSectionLabel(item.section.label!),
-                        const Gap(8),
+            body: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // La boutique en ligne passe avant tout le reste :
+                        // c'est la fonction la plus facile à manquer.
+                        if (!isSearching && ctl.user.isAdmin) ...[
+                          MallEntryCard(code: ctl.user.entreprise?.codeMarchand),
+                          const Gap(16),
+                        ],
+                        if (!isSearching) ...[
+                          UnifiedProfileHeader(ctl: ctl),
+                          const Gap(16),
+                          QuickProfileCard(
+                            name: ctl.user.fullName,
+                            onTap:
+                                () => Get.to(() => const ProfilPage())?.then((
+                                  e,
+                                ) {
+                                  if (e is User) {
+                                    ctl.user = e;
+                                    ctl.update();
+                                  }
+                                }),
+                          ),
+                          const Gap(20),
+                        ],
                       ],
-                      SettingsGroup(entries: item.entries),
-                      const Gap(24),
-                    ],
-                  if (!isSearching) ...[
-                    const Center(
-                      child: Text(
-                        "Version ${Env.appVersion}",
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
                     ),
-                    const Gap(16),
-                  ],
-                ],
-              ),
+                  ),
+                ),
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _SearchFieldHeaderDelegate(
+                    child: SettingsSearchField(
+                      controller: ctl.searchCtl,
+                      onChanged: ctl.onSearchChanged,
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
+                      if (visibleSections.isEmpty)
+                        const _NoSettingResult()
+                      else
+                        for (final item in visibleSections) ...[
+                          if (item.section.label != null) ...[
+                            SettingSectionLabel(item.section.label!),
+                            const Gap(8),
+                          ],
+                          SettingsGroup(entries: item.entries),
+                          const Gap(24),
+                        ],
+                      if (!isSearching) ...[
+                        const Center(
+                          child: Text(
+                            "Version ${Env.appVersion}",
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ),
+                        const Gap(16),
+                      ],
+                    ]),
+                  ),
+                ),
+              ],
             ),
           );
         });
       },
     );
+  }
+}
+
+/// Garde le champ de recherche visible en haut de l'écran pendant le défilement,
+/// pour qu'il reste accessible même après avoir fait défiler toute la liste.
+class _SearchFieldHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+  const _SearchFieldHeaderDelegate({required this.child});
+
+  static const double _height = 72;
+
+  @override
+  double get minExtent => _height;
+
+  @override
+  double get maxExtent => _height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: AppColors.scaffoldBg,
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      child: child,
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _SearchFieldHeaderDelegate oldDelegate) {
+    return oldDelegate.child != child;
   }
 }
 
