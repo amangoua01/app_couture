@@ -1,5 +1,6 @@
 import 'package:ateliya/api/emploi_api.dart';
 import 'package:ateliya/data/models/annonce_emploi.dart';
+import 'package:ateliya/tools/components/card_style.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -139,11 +140,14 @@ class _CarteAnnonce extends StatelessWidget {
     final couleur = a.estOffre ? AppColors.green : AppColors.secondary;
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: a.epingle ? AppColors.secondary : AppColors.fieldBorder, width: a.epingle ? 1.5 : 1),
-      ),
+      decoration:
+          a.epingle
+              ? BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.secondary, width: 1.5),
+              )
+              : CardStyle.bordered(radius: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

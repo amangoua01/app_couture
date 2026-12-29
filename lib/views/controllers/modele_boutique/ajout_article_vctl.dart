@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:ateliya/views/controllers/home/boutique_page_vctl.dart';
 import 'package:ateliya/data/models/taille_standard.dart';
 import 'package:ateliya/services/tailles_selection.dart';
@@ -17,6 +19,10 @@ import 'package:ateliya/views/controllers/abstract/auth_view_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+/// Nombre maximal de photos supplémentaires qu'on laisse ajouter en une fois,
+/// pour garder l'écran simple (le backend n'impose pas cette limite).
+const _maxPhotosSupplementaires = 2;
+
 /// Ajout d'un article en une seule page.
 ///
 /// Côté serveur, un article de boutique est un « modèle » (nom, photo) puis un
@@ -30,6 +36,10 @@ class AjoutArticleVctl extends AuthViewController {
   final tailleCtl = TextEditingController();
   List<TailleStandard>? tailleStandards;
   Fichier? photo;
+
+  /// Photos supplémentaires de cet article précis (pas du modèle de base) :
+  /// uploadées juste après la création, une fois l'article identifié.
+  final List<File> photosSupplementaires = [];
   bool isSaving = false;
   int nbAjoutes = 0;
 
@@ -46,6 +56,23 @@ class AjoutArticleVctl extends AuthViewController {
       photo = FichierLocal.fromFile(file);
       update();
     }
+  }
+
+  bool get peutAjouterPhotoSupplementaire =>
+      photosSupplementaires.length < _maxPhotosSupplementaires;
+
+  Future<void> choisirPhotoSupplementaire() async {
+    if (!peutAjouterPhotoSupplementaire) return;
+    final file = await CBottomImagePicker.show();
+    if (file != null) {
+      photosSupplementaires.add(file);
+      update();
+    }
+  }
+
+  void retirerPhotoSupplementaire(int index) {
+    photosSupplementaires.removeAt(index);
+    update();
   }
 
   /// Champs lus tels que saisis : prix et quantité sont des nombres entiers.
@@ -109,6 +136,20 @@ class AjoutArticleVctl extends AuthViewController {
         return;
       }
 
+      final nouvelArticleId = res.data?.id;
+      if (photosSupplementaires.isNotEmpty && nouvelArticleId != null) {
+        final imagesRes = await _modeleBoutiqueApi
+            .addImages(nouvelArticleId, photosSupplementaires)
+            .load();
+        if (!imagesRes.status) {
+          // L'article est déjà créé : on ne bloque pas dessus, on prévient juste.
+          CSnackbar.show(
+            message: "Article ajouté, mais les photos supplémentaires n'ont pas pu être envoyées.",
+            isSuccess: false,
+          );
+        }
+      }
+
       nbAjoutes++;
       if (Get.isRegistered<BoutiquePageVctl>()) Get.find<BoutiquePageVctl>().invalider();
       _modeleCree = null;
@@ -132,6 +173,7 @@ class AjoutArticleVctl extends AuthViewController {
     tailleCtl.clear();
     if (tailleStandards != null) tailleStandards = [];
     photo = null;
+    photosSupplementaires.clear();
     formKey.currentState?.reset();
   }
 

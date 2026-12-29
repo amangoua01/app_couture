@@ -29,4 +29,24 @@ void main() {
     await t.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
     expect(await VoixGuide.dejaDit('test_etape'), isTrue);
   });
+
+  testWidgets('se replie une fois la consigne déjà vue plusieurs fois, et se rouvre au tap', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    await VoixGuide.enregistrerVue('test_maitrise');
+    await VoixGuide.enregistrerVue('test_maitrise');
+    await VoixGuide.enregistrerVue('test_maitrise');
+
+    await t.pumpWidget(const MaterialApp(
+      home: Scaffold(body: SikaBulle(cle: 'test_maitrise', texte: 'Déjà vu trois fois.')),
+    ));
+    await t.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('Déjà vu trois fois.'), findsNothing);
+    expect(find.text("Revoir l'aide de Sika"), findsOneWidget);
+
+    await t.tap(find.text("Revoir l'aide de Sika"));
+    await t.pump();
+
+    expect(find.text('Déjà vu trois fois.'), findsOneWidget);
+  });
 }

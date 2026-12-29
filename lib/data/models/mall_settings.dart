@@ -24,6 +24,10 @@ class MallSettings {
   String twitter;
   String youtube;
 
+  // Pixels publicitaires : chaque boutique suit ses propres pubs Meta/TikTok.
+  String metaPixelId;
+  String tiktokPixelId;
+
   MallSettings({
     this.libelle = '',
     this.description = '',
@@ -43,6 +47,8 @@ class MallSettings {
     this.tiktok = '',
     this.twitter = '',
     this.youtube = '',
+    this.metaPixelId = '',
+    this.tiktokPixelId = '',
   });
 
   factory MallSettings.fromJson(Map<String, dynamic> json) => MallSettings(
@@ -64,6 +70,8 @@ class MallSettings {
         tiktok: json['tiktok'] ?? '',
         twitter: json['twitter'] ?? '',
         youtube: json['youtube'] ?? '',
+        metaPixelId: json['metaPixelId'] ?? '',
+        tiktokPixelId: json['tiktokPixelId'] ?? '',
       );
 
   Map<String, dynamic> toJson() => {
@@ -85,5 +93,7 @@ class MallSettings {
         'tiktok': tiktok,
         'twitter': twitter,
         'youtube': youtube,
+        'metaPixelId': metaPixelId,
+        'tiktokPixelId': tiktokPixelId,
       };
 }

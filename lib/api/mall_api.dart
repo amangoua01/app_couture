@@ -328,6 +328,50 @@ class MallApi extends WebController {
     }
   }
 
+  /// Enregistre vraiment les infos Mall d'un modèle (prix, promotion,
+  /// nouveauté, sur-mesure, visibilité, image de promotion/nouveauté) —
+  /// contrairement à [updateModeleVisibility], qui n'envoie aucune donnée.
+  Future<DataResponse<void>> updateModeleBoutique(
+    int id, {
+    String? prix,
+    required bool isPromotion,
+    required bool isNouveau,
+    required bool isSurMesure,
+    required bool isActive,
+    File? image,
+  }) async {
+    try {
+      final body = <String, String>{
+        'isPromotion': isPromotion.toString(),
+        'isNouveau': isNouveau.toString(),
+        'isSurMesure': isSurMesure.toString(),
+        'isActive': isActive.toString(),
+      };
+      if (prix != null && prix.trim().isNotEmpty) body['prix'] = prix.trim();
+
+      final files = <http.MultipartFile>[];
+      if (image != null) {
+        files.add(await http.MultipartFile.fromPath('image', image.path));
+      }
+
+      final res = await client.multiPartPut(
+        urlBuilder(api: 'modeles/$id'),
+        body: body,
+        files: files,
+        headers: authHeaders,
+      );
+      final data = jsonDecode(res.body);
+      if (res.statusCode == 200) {
+        return DataResponse.success(data: null);
+      } else {
+        return DataResponse.error(
+            message: data['message'] ?? res.reasonPhrase ?? 'Erreur inconnue');
+      }
+    } catch (e, st) {
+      return DataResponse.error(systemError: e, stackTrace: st);
+    }
+  }
+
   Future<DataResponse<void>> deleteModele(int id) async {
     try {
       final res = await client.delete(

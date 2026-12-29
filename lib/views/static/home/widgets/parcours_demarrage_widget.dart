@@ -4,6 +4,7 @@ import 'package:ateliya/tools/constants/entite_entreprise_type.dart';
 import 'package:ateliya/services/parcours_demarrage.dart';
 import 'package:ateliya/services/setup_guide.dart';
 import 'package:ateliya/services/voix_guide.dart';
+import 'package:ateliya/tools/components/card_style.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/widgets/messages/c_bottom_sheet.dart';
 import 'package:ateliya/views/controllers/home/home_page_vctl.dart';
@@ -160,16 +161,57 @@ class _ParcoursDemarrageWidgetState extends State<ParcoursDemarrageWidget> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
-        const Text(
-          'Content de vous revoir !',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.primary),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.3),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.waving_hand_rounded, color: AppColors.secondary, size: 26),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Content de vous revoir !',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Touchez l\'espace que vous voulez ouvrir.',
+                      style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.85)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 4),
-        const Text(
-          'Touchez l\'espace que vous voulez ouvrir.',
-          style: TextStyle(fontSize: 13.5, color: AppColors.textMuted),
-        ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
         if (espaces == null)
           const Padding(
             padding: EdgeInsets.all(30),
@@ -252,17 +294,19 @@ class _ParcoursDemarrageWidgetState extends State<ParcoursDemarrageWidget> {
         borderRadius: BorderRadius.circular(18),
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.fieldBorder, width: 1.2),
-          ),
+          decoration: CardStyle.bordered(radius: 18),
           child: Row(
             children: [
-              Icon(
-                atelier ? Icons.content_cut_rounded : Icons.storefront_rounded,
-                size: 30,
-                color: AppColors.primary,
+              Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: CardStyle.iconBadge(AppColors.primary),
+                child: Icon(
+                  atelier ? Icons.content_cut_rounded : Icons.storefront_rounded,
+                  size: 24,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -358,14 +402,14 @@ class _ParcoursDemarrageWidgetState extends State<ParcoursDemarrageWidget> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-        decoration: BoxDecoration(
-          color: choisi ? AppColors.secondary.withValues(alpha: 0.12) : Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: choisi ? AppColors.secondary : AppColors.fieldBorder,
-            width: choisi ? 2 : 1.2,
-          ),
-        ),
+        decoration:
+            choisi
+                ? BoxDecoration(
+                  color: AppColors.secondary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.secondary, width: 2),
+                )
+                : CardStyle.bordered(radius: 18),
         child: Column(
           children: [
             Icon(icone, size: 34, color: choisi ? AppColors.secondary : AppColors.primary),
@@ -392,11 +436,7 @@ class _ParcoursDemarrageWidgetState extends State<ParcoursDemarrageWidget> {
     final existe = _existe;
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.fieldBorder),
-      ),
+      decoration: CardStyle.bordered(radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

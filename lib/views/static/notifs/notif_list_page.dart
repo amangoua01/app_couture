@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/components/card_style.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/widgets/empty_data_widget.dart';
 import 'package:ateliya/tools/widgets/messages/c_choice_message_dialog.dart';
@@ -208,29 +209,21 @@ class _NotifItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      decoration: BoxDecoration(
-        color: isSelected
-            ? AppColors.primary.withValues(alpha: 0.08)
-            : isUnread
-                ? AppColors.primary.withValues(alpha: 0.04)
-                : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isSelected
-              ? AppColors.primary.withValues(alpha: 0.4)
-              : Colors.grey.shade100,
-          width: isSelected ? 1.5 : 1,
-        ),
-        boxShadow: isSelected
-            ? []
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                )
-              ],
-      ),
+      decoration: isSelected
+          ? BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.4),
+                width: 1.5,
+              ),
+            )
+          : CardStyle.bordered(
+              radius: 14,
+              color: isUnread
+                  ? AppColors.primary.withValues(alpha: 0.04)
+                  : Colors.white,
+            ),
       child: Dismissible(
         key: Key('notif_${notification.id}'),
         direction:

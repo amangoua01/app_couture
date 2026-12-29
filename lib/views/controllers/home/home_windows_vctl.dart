@@ -22,6 +22,7 @@ class HomeWindowsVctl extends AuthViewController {
   EntiteEntreprise? _lastEntite;
 
   StreamSubscription? _entiteSubscription;
+  StreamSubscription<String>? _tokenSubscription;
 
   final pages = const [
     HomePage(),
@@ -62,13 +63,12 @@ class HomeWindowsVctl extends AuthViewController {
     final fcmToken = await NotificationService.getFcmToken();
     if (fcmToken != null) {
       NotificationService.onListen();
-      if (user.fcmToken != fcmToken) {
-        await authApi.updateFcmToken(
-          fcmToken: fcmToken,
-          login: user.login.value,
-        );
-      }
+      if (user.fcmToken != fcmToken) await _envoyerFcmToken(fcmToken);
     }
+  }
+
+  Future<void> _envoyerFcmToken(String fcmToken) async {
+    await authApi.updateFcmToken(fcmToken: fcmToken, login: user.login.value);
   }
 
   @override
@@ -76,18 +76,26 @@ class HomeWindowsVctl extends AuthViewController {
     _lastEntite = getEntite().value;
     // Écouter les changements d'entité
     _entiteSubscription = getEntite().listen((_) => onEntiteChanged());
+    _tokenSubscription = NotificationService.onTokenRefresh.listen(
+      _envoyerFcmToken,
+      onError: (_) {},
+    );
     updateFcmToken();
     // Rafraîchir le compteur de notifications toutes les 2 minutes
     _notifTimer = Timer.periodic(const Duration(minutes: 2), (timer) {
       loadUnreadCount();
     });
     AppReviewService.checkForUpdate();
+    // L'accueil est prêt (navigateur GetX disponible) : si on a été ouvert à
+    // froid pour une commande Mall urgente, l'alerte peut s'afficher.
+    NotificationService.checkAlerteAuLancement();
     super.onReady();
   }
 
   @override
   void onClose() {
     _entiteSubscription?.cancel();
+    _tokenSubscription?.cancel();
     _notifTimer?.cancel();
     super.onClose();
   }

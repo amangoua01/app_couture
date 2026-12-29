@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/components/card_style.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/extensions/ternary_fn.dart';
 import 'package:ateliya/tools/extensions/types/int.dart';
@@ -86,12 +87,9 @@ class ActivitePart extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 40),
-            decoration: BoxDecoration(
+            decoration: CardStyle.bordered(
+              radius: 16,
               color: AppColors.ligthGrey.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppColors.fieldBorder.withValues(alpha: 0.5),
-              ),
             ),
             child: Column(
               children: [

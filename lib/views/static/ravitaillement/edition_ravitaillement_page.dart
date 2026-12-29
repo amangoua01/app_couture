@@ -1,5 +1,6 @@
 import 'package:ateliya/data/models/fichier_server.dart';
 import 'package:ateliya/data/models/modele_boutique.dart';
+import 'package:ateliya/tools/components/field_border.dart';
 import 'package:ateliya/tools/components/field_popup.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/extensions/types/string.dart';
@@ -342,9 +343,9 @@ class _LigneCard extends StatelessWidget {
                   ),
                   isDense: true,
                   labelText: 'Qté',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                  border: FieldBorder.enabled,
+                  enabledBorder: FieldBorder.enabled,
+                  focusedBorder: FieldBorder.focused,
                 ),
               ),
             ),

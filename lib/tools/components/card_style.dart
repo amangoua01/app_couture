@@ -26,6 +26,23 @@ abstract class CardStyle {
     ],
   );
 
+  /// Variante dorée (même accent que le ticket du détail de vente), pour les
+  /// cartes blanches qu'on veut faire ressortir davantage que le style
+  /// `decoration()` par défaut.
+  static BoxDecoration bordered({double radius = 20, Color color = Colors.white}) =>
+      BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.55), width: 1.4),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.secondary.withValues(alpha: 0.14),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      );
+
   /// Un pastel de [color] : même teinte, luminosité forcée vers le clair.
   ///
   /// Un simple `withValues(alpha: ...)` sur une couleur sombre comme notre

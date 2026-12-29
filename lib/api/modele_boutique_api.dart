@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:ateliya/api/abstract/crud_web_controller.dart';
 import 'package:ateliya/data/dto/mouvement_stock_dto.dart';
@@ -9,6 +10,7 @@ import 'package:ateliya/data/models/ravitaillement_stock.dart';
 import 'package:ateliya/tools/components/data_cache.dart';
 import 'package:ateliya/tools/extensions/types/map.dart';
 import 'package:ateliya/tools/models/data_response.dart';
+import 'package:http/http.dart' as http;
 
 class ModeleBoutiqueApi extends CrudWebController<ModeleBoutique> {
   ModeleBoutiqueApi() : super(listApi: "/entreprise");
@@ -240,6 +242,58 @@ class ModeleBoutiqueApi extends CrudWebController<ModeleBoutique> {
       } else {
         return DataResponse.error(
           message: data['message'] ?? "Erreur lors de la sortie de stock",
+        );
+      }
+    } catch (e, st) {
+      return DataResponse.error(systemError: e, stackTrace: st);
+    }
+  }
+
+  /// Ajoute une ou plusieurs photos supplémentaires à un article existant
+  /// (en plus de la photo du modèle de base, inchangée).
+  Future<DataResponse<ModeleBoutique>> addImages(
+    int modeleBoutiqueId,
+    List<File> fichiers,
+  ) async {
+    try {
+      final files = await Future.wait(
+        fichiers.map(
+          (f) => http.MultipartFile.fromPath('images[]', f.path),
+        ),
+      );
+      final res = await client.multiPart(
+        urlBuilder(api: '$modeleBoutiqueId/images'),
+        headers: authHeaders,
+        files: files,
+      );
+      final data = jsonDecode(res.body);
+      if (res.statusCode == 200) {
+        await invalidateCache();
+        return DataResponse.success(data: ModeleBoutique.fromJson(data['data']));
+      } else {
+        return DataResponse.error(
+          message: data['message'] ?? "Erreur lors de l'ajout des photos",
+        );
+      }
+    } catch (e, st) {
+      return DataResponse.error(systemError: e, stackTrace: st);
+    }
+  }
+
+  /// Retire une photo supplémentaire précédemment ajoutée à un article.
+  Future<DataResponse<bool>> deleteImage(int imageId) async {
+    try {
+      final res = await client.delete(
+        urlBuilder(api: 'images/$imageId'),
+        headers: authHeaders,
+      );
+      if (res.statusCode == 200) {
+        await invalidateCache();
+        return DataResponse.success(data: true);
+      } else {
+        final data = jsonDecode(res.body);
+        return DataResponse.error(
+          message: data['message'] ?? 'Erreur lors de la suppression de la photo',
         );
       }
     } catch (e, st) {
