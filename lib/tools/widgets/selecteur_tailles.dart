@@ -1,6 +1,8 @@
 import 'package:ateliya/api/taille_standard_api.dart';
 import 'package:ateliya/data/models/taille_standard.dart';
 import 'package:ateliya/services/tailles_selection.dart';
+import 'package:ateliya/tools/components/field_border.dart';
+import 'package:ateliya/tools/components/field_popup.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
 import 'package:ateliya/tools/widgets/inputs/c_text_form_field.dart';
@@ -120,22 +122,30 @@ class _SelecteurTaillesState extends State<SelecteurTailles> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 5, bottom: 6),
-            child: Text(
-              widget.label,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-            ),
+            padding: const EdgeInsets.only(left: 5, bottom: 3),
+            child: Text(widget.label, style: FieldBorder.labelStyle),
           ),
           InkWell(
             onTap: widget.enabled ? () => _ouvrir(liste) : null,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(FieldBorder.radius),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.fieldBorder, width: 1.2),
+                borderRadius: BorderRadius.circular(FieldBorder.radius),
+                border: Border.all(
+                  color: (choisies.isNotEmpty
+                          ? FieldBorder.selected
+                          : FieldBorder.enabled)
+                      .borderSide
+                      .color,
+                  width: (choisies.isNotEmpty
+                          ? FieldBorder.selected
+                          : FieldBorder.enabled)
+                      .borderSide
+                      .width,
+                ),
               ),
               child: Row(
                 children: [
@@ -167,7 +177,7 @@ class _SelecteurTaillesState extends State<SelecteurTailles> {
                             ],
                           ),
                   ),
-                  const Icon(Icons.arrow_drop_down, color: AppColors.textMuted),
+                  const SelectAccent(icon: Icons.keyboard_arrow_down_rounded),
                 ],
               ),
             ),

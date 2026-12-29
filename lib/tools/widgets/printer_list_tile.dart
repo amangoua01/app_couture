@@ -1,3 +1,4 @@
+import 'package:ateliya/tools/components/card_style.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/models/blue_device.dart';
 import 'package:flutter/material.dart';
@@ -27,24 +28,23 @@ class PrinterListTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isConnected
-                  ? AppColors.primary.withValues(alpha: 0.4)
-                  : Colors.grey.shade100,
-              width: isConnected ? 1.5 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: isConnected
-                    ? AppColors.primary.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.03),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
+          decoration:
+              isConnected
+                  ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.4),
+                      width: 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.08),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  )
+                  : CardStyle.bordered(radius: 16),
           child: Row(
             children: [
               // Icône imprimante

@@ -1,4 +1,5 @@
 import 'package:ateliya/tools/constants/app_colors.dart';
+import 'package:ateliya/tools/components/field_border.dart';
 import 'package:ateliya/data/models/assistant/assistant_conversation.dart';
 import 'package:ateliya/views/controllers/assistant/assistant_history_page_vctl.dart';
 import 'package:ateliya/views/static/assistant/assistant_format.dart';
@@ -146,7 +147,12 @@ class AssistantHistoryPage extends StatelessWidget {
           autofocus: true,
           maxLength: 150,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: "Nom de la conversation"),
+          decoration: InputDecoration(
+            hintText: "Nom de la conversation",
+            border: FieldBorder.enabled,
+            enabledBorder: FieldBorder.enabled,
+            focusedBorder: FieldBorder.focused,
+          ),
           onSubmitted: (v) => Get.back(result: v),
         ),
         actions: [

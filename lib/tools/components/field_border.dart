@@ -14,19 +14,20 @@ abstract class FieldBorder {
         borderSide: BorderSide(color: color, width: width),
       );
 
-  /// État par défaut : un filet neutre et discret — la couleur de marque
-  /// n'apparaît qu'au focus, pour que son apparition soit elle-même le
-  /// signal visuel (plutôt que d'avoir des champs colorés en permanence).
-  static final enabled = _border(AppColors.fieldBorder, 1.3);
+  /// État par défaut : une teinte de marque déjà visible au repos — la même
+  /// identité que le champ de recherche du Mall (bordure primary diluée),
+  /// pour que tous les champs de saisie de l'app se reconnaissent du premier
+  /// coup d'œil comme faisant partie d'Ateliya.
+  static final enabled = _border(AppColors.primary.withValues(alpha: 0.6), 1.6);
 
-  /// État actif : la couleur de marque entre en scène, trait épaissi pour
-  /// bien marquer le champ actuellement édité.
-  static final focused = _border(AppColors.primary, 1.8);
+  /// État actif : la couleur de marque monte en saturation, trait épaissi pour
+  /// bien marquer le champ actuellement édité — comme le focus du Mall.
+  static final focused = _border(AppColors.primary, 2);
 
   /// Valeur choisie dans un sélecteur (sans y être pour autant "en focus") :
-  /// une teinte de marque diluée fait comprendre d'un coup d'œil que ce
-  /// champ n'est plus vide, sans le colorer aussi franchement qu'au focus.
-  static final selected = _border(AppColors.primary.withValues(alpha: 0.45), 1.4);
+  /// une marche entre le repos et le focus, pour que le champ rempli se
+  /// distingue toujours du champ vide.
+  static final selected = _border(AppColors.primary.withValues(alpha: 0.85), 1.8);
 
   static final error = _border(AppColors.danger, 1.2);
 

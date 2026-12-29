@@ -123,9 +123,12 @@ class CDropDownFormField<T> extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                 ),
-                dropdownButtonProps: DropdownButtonProps(
-                  iconOpened: Icon(Icons.unfold_more_rounded, color: Colors.grey[400]),
-                  iconClosed: Icon(Icons.unfold_more_rounded, color: Colors.grey[400]),
+                // Pastille dorée au lieu d'un simple chevron gris : le même accent que
+                // le bouton du champ de recherche du Mall, pour qu'on reconnaisse un
+                // sélecteur d'un coup d'œil, comme un bouton plutôt qu'un détail discret.
+                dropdownButtonProps: const DropdownButtonProps(
+                  iconOpened: SelectAccent(icon: Icons.keyboard_arrow_up_rounded),
+                  iconClosed: SelectAccent(icon: Icons.keyboard_arrow_down_rounded),
                 ),
               ),
               validator: (value) {

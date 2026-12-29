@@ -1,4 +1,5 @@
 import 'package:ateliya/services/measure_starter_pack.dart';
+import 'package:ateliya/tools/components/card_style.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/views/controllers/type_mesure/measure_starter_pack_vctl.dart';
 import 'package:ateliya/views/static/type_mesure/type_mesure_list_page.dart';
@@ -117,11 +118,7 @@ class MeasureStarterPackPage extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.fieldBorder.withValues(alpha: 0.6)),
-      ),
+      decoration: CardStyle.bordered(radius: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -30,7 +30,11 @@ abstract class FieldPopup {
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
+                  borderSide: BorderSide(color: AppColors.primary.withValues(alpha: 0.6)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
                 ),
               ),
             )
@@ -44,18 +48,44 @@ abstract class FieldPopup {
     ),
   );
 
-  static PopupPropsMultiSelection<T> multiMenu<T>() =>
-      PopupPropsMultiSelection<T>.menu(
-        fit: FlexFit.loose,
-        constraints: const BoxConstraints(maxHeight: 320),
-        menuProps: MenuProps(
-          backgroundColor: Colors.white,
-          elevation: 6,
-          borderRadius: BorderRadius.circular(20),
-          margin: const EdgeInsets.only(top: 8),
-          clipBehavior: Clip.antiAlias,
-        ),
-      );
+  static PopupPropsMultiSelection<T> multiMenu<T>({
+    DropdownSearchPopupItemBuilder<T>? itemBuilder,
+    bool showSearchBox = false,
+    String searchHint = "Rechercher...",
+  }) => PopupPropsMultiSelection<T>.menu(
+    fit: FlexFit.loose,
+    constraints: const BoxConstraints(maxHeight: 320),
+    itemBuilder: itemBuilder,
+    showSearchBox: showSearchBox,
+    searchFieldProps:
+        showSearchBox
+            ? TextFieldProps(
+              decoration: InputDecoration(
+                hintText: searchHint,
+                hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary),
+                filled: true,
+                fillColor: AppColors.primary.withValues(alpha: 0.04),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: AppColors.primary.withValues(alpha: 0.6)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
+                ),
+              ),
+            )
+            : const TextFieldProps(),
+    menuProps: MenuProps(
+      backgroundColor: Colors.white,
+      elevation: 6,
+      borderRadius: BorderRadius.circular(20),
+      margin: const EdgeInsets.only(top: 8),
+      clipBehavior: Clip.antiAlias,
+    ),
+  );
 
   /// Sélecteur en feuille, le « select2 » de l'app : titre, recherche
   /// immédiate, état vide et chargement soignés, élément choisi mis en avant.
@@ -144,7 +174,11 @@ abstract class FieldPopup {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
+          borderSide: BorderSide(color: AppColors.primary.withValues(alpha: 0.6)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
         ),
       ),
     ),
@@ -159,4 +193,25 @@ abstract class FieldPopup {
       ),
     ),
   );
+}
+
+/// Pastille dorée portant le chevron d'ouverture/fermeture d'un select2 —
+/// la même identité que le bouton du champ de recherche du Mall, pour que le
+/// sélecteur se lise comme un bouton plutôt que comme un simple caret gris.
+class SelectAccent extends StatelessWidget {
+  final IconData icon;
+  const SelectAccent({required this.icon, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 26,
+      height: 26,
+      decoration: BoxDecoration(
+        color: AppColors.secondary.withValues(alpha: 0.16),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, size: 18, color: AppColors.secondary),
+    );
+  }
 }

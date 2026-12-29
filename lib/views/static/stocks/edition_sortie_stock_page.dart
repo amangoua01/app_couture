@@ -2,10 +2,11 @@ import 'package:ateliya/data/models/fichier_server.dart';
 import 'package:ateliya/data/models/modele_boutique.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/extensions/types/string.dart';
+import 'package:ateliya/tools/components/field_popup.dart';
 import 'package:ateliya/tools/widgets/buttons/c_button.dart';
+import 'package:ateliya/tools/widgets/inputs/c_drop_down_form_field.dart';
 import 'package:ateliya/tools/widgets/inputs/c_text_form_field.dart';
 import 'package:ateliya/views/controllers/stocks/edition_sortie_stock_vctl.dart';
-import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
@@ -188,7 +189,7 @@ class _LigneCard extends StatelessWidget {
             ),
             const Gap(10),
 
-            DropdownSearch<ModeleBoutique>(
+            CDropDownFormField<ModeleBoutique>(
               items: (filter, _) => ctl.allVariantes
                   .where((v) =>
                       (v.modele?.libelle?.value ?? '')
@@ -206,27 +207,14 @@ class _LigneCard extends StatelessWidget {
                 final stock = ' (stock actuel : ${v.quantite ?? 0})';
                 return '$nom$taille$stock';
               },
-              popupProps: PopupProps.menu(
+              labelText: 'Sélectionner un article',
+              require: true,
+              margin: EdgeInsets.zero,
+              popupProps: FieldPopup.menu<ModeleBoutique>(
                 showSearchBox: true,
-                searchFieldProps: const TextFieldProps(
-                  decoration: InputDecoration(
-                    hintText: 'Rechercher un article…',
-                    prefixIcon: Icon(Icons.search),
-                  ),
-                ),
+                searchHint: 'Rechercher un article…',
                 itemBuilder: (_, item, isSelected, __) =>
                     _ArticleDropdownItem(item: item, isSelected: isSelected),
-              ),
-              decoratorProps: const DropDownDecoratorProps(
-                decoration: InputDecoration(
-                  labelText: 'Sélectionner un article *',
-                  border: OutlineInputBorder(),
-                  contentPadding:
-                      EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                ),
-              ),
-              suffixProps: const DropdownSuffixProps(
-                clearButtonProps: ClearButtonProps(isVisible: true),
               ),
               onChanged: (v) => ctl.setModele(index, v),
             ),

@@ -59,6 +59,10 @@ class CDropDownMultipleFormField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Même logique que le sélecteur simple : une fois au moins un élément
+    // choisi, la bordure monte d'un cran pour que ce ne soit plus "vide".
+    final hasValue = selectedItems.isNotEmpty;
+
     return Container(
       margin: margin,
       child: Column(
@@ -87,6 +91,12 @@ class CDropDownMultipleFormField<T> extends StatelessWidget {
             selectedItems: selectedItems,
             popupProps: popupProps ?? FieldPopup.multiMenu<T>(),
             compareFn: compareFn ?? (a, b) => a == b,
+            suffixProps: const DropdownSuffixProps(
+              dropdownButtonProps: DropdownButtonProps(
+                iconOpened: SelectAccent(icon: Icons.keyboard_arrow_up_rounded),
+                iconClosed: SelectAccent(icon: Icons.keyboard_arrow_down_rounded),
+              ),
+            ),
             validator: (value) {
               if (validator != null) {
                 return validator!(value);
@@ -113,9 +123,9 @@ class CDropDownMultipleFormField<T> extends StatelessWidget {
                 errorBorder: border ?? FieldBorder.error,
                 focusedErrorBorder: border ?? FieldBorder.focusedError,
                 focusedBorder: border ?? FieldBorder.focused,
-                enabledBorder: border ?? FieldBorder.enabled,
+                enabledBorder: border ?? (hasValue ? FieldBorder.selected : FieldBorder.enabled),
                 disabledBorder: border ?? FieldBorder.disabled,
-                border: border ?? FieldBorder.enabled,
+                border: border ?? (hasValue ? FieldBorder.selected : FieldBorder.enabled),
               ),
             ),
           ),

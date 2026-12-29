@@ -66,6 +66,7 @@ class CButton extends StatelessWidget {
                 ),
               ),
               builder: () {
+                if (title.isEmpty) return icon!;
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

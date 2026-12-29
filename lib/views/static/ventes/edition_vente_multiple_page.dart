@@ -3,6 +3,7 @@ import 'package:ateliya/tools/widgets/sika_bulle.dart';
 import 'package:ateliya/services/parcours_demarrage.dart';
 import 'package:ateliya/data/models/fichier_server.dart';
 import 'package:ateliya/data/models/modele_boutique.dart';
+import 'package:ateliya/tools/components/card_style.dart';
 import 'package:ateliya/tools/components/field_popup.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/constants/mode_paiement_enum.dart';
@@ -74,40 +75,59 @@ class EditionVenteMultiplePage extends StatelessWidget {
                         final index = tabController.index;
                         return Row(
                           children: [
-                            if (index > 0)
-                              TextButton.icon(
-                                icon: const Icon(Icons.arrow_back_rounded),
-                                onPressed: () {
-                                  tabController.animateTo(index - 1);
-                                },
-                                label: const Text('Précédent'),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: Colors.black87,
-                                  textStyle: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            const Spacer(),
-                            if (index < 1)
+                            if (index > 0) ...[
                               SizedBox(
-                                width: 120,
+                                width: 60,
                                 child: CButton(
-                                  title: "Suivant",
+                                  icon: const Icon(
+                                    Icons.arrow_back_rounded,
+                                    color: AppColors.primary,
+                                    size: 20,
+                                  ),
+                                  title: "",
+                                  color: Colors.white,
+                                  border: BorderSide(
+                                    color: AppColors.secondary.withValues(
+                                      alpha: 0.55,
+                                    ),
+                                    width: 1.4,
+                                  ),
                                   onPressed: () {
-                                    tabController.animateTo(index + 1);
+                                    tabController.animateTo(index - 1);
                                   },
                                 ),
-                              )
-                            else
-                              Expanded(
-                                child: CButton(
-                                  title:
-                                      "Valider (${ctl.totalGeneral.toAmount(unit: 'F')})",
-                                  onPressed: ctl.submit,
-                                  color: AppColors.primary,
-                                ),
                               ),
+                              const Gap(12),
+                            ],
+                            Expanded(
+                              child:
+                                  index < 1
+                                      ? CButton(
+                                        title: "Suivant",
+                                        fontWeight: FontWeight.bold,
+                                        icon: const Icon(
+                                          Icons.arrow_forward_rounded,
+                                          color: Colors.white,
+                                          size: 20,
+                                        ),
+                                        onPressed: () {
+                                          tabController.animateTo(index + 1);
+                                        },
+                                      )
+                                      : CButton(
+                                        title:
+                                            "Valider  •  ${ctl.totalGeneral.toAmount(unit: 'F')}",
+                                        fontWeight: FontWeight.bold,
+                                        height: 52,
+                                        icon: const Icon(
+                                          Icons.check_circle_rounded,
+                                          color: Colors.white,
+                                          size: 20,
+                                        ),
+                                        onPressed: ctl.submit,
+                                        color: AppColors.primary,
+                                      ),
+                            ),
                           ],
                         );
                       },
@@ -153,21 +173,8 @@ class EditionVenteMultiplePage extends StatelessWidget {
                             children: [
                               Container(
                                     padding: const EdgeInsets.all(20),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(24),
-                                      border: Border.all(
-                                        color: Colors.grey.shade100,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.02,
-                                          ),
-                                          blurRadius: 12,
-                                          offset: const Offset(0, 6),
-                                        ),
-                                      ],
+                                    decoration: CardStyle.bordered(
+                                      radius: 24,
                                     ),
                                     child: Column(
                                       crossAxisAlignment:
@@ -357,38 +364,74 @@ class EditionVenteMultiplePage extends StatelessWidget {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                      Row(
                                         children: [
-                                          const Text(
-                                            "TOTAL PANIER",
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.white70,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: 1.2,
+                                          Container(
+                                            width: 42,
+                                            height: 42,
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white.withValues(
+                                                alpha: 0.12,
+                                              ),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(
+                                              Icons.shopping_bag_rounded,
+                                              color: AppColors.secondary,
+                                              size: 22,
                                             ),
                                           ),
-                                          const Gap(6),
-                                          Text(
-                                            "${ctl.panier.length} article(s) sélectionné(s)",
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.white.withValues(
-                                                alpha: 0.6,
+                                          const Gap(12),
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              const Text(
+                                                "TOTAL PANIER",
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.white70,
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: 1.2,
+                                                ),
                                               ),
-                                            ),
+                                              const Gap(4),
+                                              Text(
+                                                "${ctl.panier.length} article(s) sélectionné(s)",
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.6),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ],
                                       ),
-                                      Text(
-                                        ctl.totalGeneral.toAmount(unit: 'F'),
-                                        style: const TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppColors.secondary,
-                                        ),
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.baseline,
+                                        textBaseline: TextBaseline.alphabetic,
+                                        children: [
+                                          Text(
+                                            ctl.totalGeneral.toAmount(),
+                                            style: const TextStyle(
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppColors.secondary,
+                                            ),
+                                          ),
+                                          const Gap(3),
+                                          const Text(
+                                            "F",
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.secondary,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
@@ -412,19 +455,10 @@ class EditionVenteMultiplePage extends StatelessWidget {
                                                           vertical: 60,
                                                           horizontal: 20,
                                                         ),
-                                                    decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            24,
-                                                          ),
-                                                      border: Border.all(
-                                                        color:
-                                                            Colors
-                                                                .grey
-                                                                .shade100,
-                                                      ),
-                                                    ),
+                                                    decoration:
+                                                        CardStyle.bordered(
+                                                          radius: 24,
+                                                        ),
                                                     child: Column(
                                                       mainAxisAlignment:
                                                           MainAxisAlignment
@@ -833,18 +867,7 @@ class _LignePanierCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
           margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.grey.shade100),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
+          decoration: CardStyle.bordered(radius: 20),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: Material(

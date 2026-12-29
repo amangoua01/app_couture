@@ -1,4 +1,5 @@
 import 'package:ateliya/data/models/mesure.dart';
+import 'package:ateliya/tools/components/card_style.dart';
 import 'package:ateliya/tools/constants/app_colors.dart';
 import 'package:ateliya/tools/extensions/types/datetime.dart';
 import 'package:ateliya/tools/extensions/types/double.dart';
@@ -46,19 +47,7 @@ class CommandTile extends StatelessWidget {
     return GestureDetector(
       onTap: () => Get.to(() => DetailCommandPage(mesure: mesure)),
       child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border:
-              Border.all(color: AppColors.fieldBorder.withValues(alpha: 0.5)),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
+        decoration: CardStyle.bordered(radius: 16),
         child: Column(
           children: [
             // ── En-tête ─────────────────────────────────────────────────
