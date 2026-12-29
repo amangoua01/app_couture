@@ -8,14 +8,19 @@ import 'package:ateliya/api/modele_boutique_api.dart';
 import 'package:ateliya/data/models/boutique.dart';
 import 'package:ateliya/data/models/modele.dart';
 import 'package:ateliya/data/models/modele_boutique.dart';
+import 'package:ateliya/data/models/modele_boutique_image.dart';
 import 'package:ateliya/tools/extensions/future.dart';
 import 'package:ateliya/tools/extensions/types/double.dart';
 import 'package:ateliya/tools/extensions/types/int.dart';
 import 'package:ateliya/tools/extensions/types/string.dart';
 import 'package:ateliya/tools/extensions/types/text_editing_controller.dart';
+import 'package:ateliya/tools/widgets/inputs/c_bottom_image_picker.dart';
 import 'package:ateliya/tools/widgets/messages/c_snackbar.dart';
 import 'package:ateliya/views/controllers/abstract/edition_view_controller.dart';
 import 'package:flutter/material.dart';
+
+/// Même limite que la création d'article, pour garder l'écran simple.
+const _maxImagesSupplementaires = 2;
 
 class EditionModeleBoutiquePageVctl
     extends EditionViewController<ModeleBoutique, ModeleBoutiqueApi> {
@@ -35,7 +40,55 @@ class EditionModeleBoutiquePageVctl
   bool haveCommission = false;
   final prixMaxCtl = TextEditingController(text: "0");
 
+  /// Photos supplémentaires déjà envoyées pour cet article (vide en création :
+  /// il faut d'abord un identifiant, obtenu après le premier enregistrement).
+  List<ModeleBoutiqueImage> images = [];
+  bool isSavingImage = false;
+
   EditionModeleBoutiquePageVctl(super.item) : super(api: ModeleBoutiqueApi());
+
+  bool get peutAjouterImage => images.length < _maxImagesSupplementaires;
+
+  Future<void> ajouterImage() async {
+    final existant = item;
+    if (existant?.id == null || !peutAjouterImage || isSavingImage) return;
+    final file = await CBottomImagePicker.show();
+    if (file == null) return;
+
+    isSavingImage = true;
+    update();
+    try {
+      final res = await api.addImages(existant!.id!, [file]).load();
+      if (res.status && res.data != null) {
+        images = res.data!.images;
+      } else {
+        CSnackbar.show(message: res.message, isSuccess: false);
+      }
+    } finally {
+      isSavingImage = false;
+      update();
+    }
+  }
+
+  Future<void> retirerImage(int index) async {
+    if (isSavingImage) return;
+    final image = images[index];
+    if (image.id == null) return;
+
+    isSavingImage = true;
+    update();
+    try {
+      final res = await api.deleteImage(image.id!).load();
+      if (res.status) {
+        images.removeAt(index);
+      } else {
+        CSnackbar.show(message: res.message, isSuccess: false);
+      }
+    } finally {
+      isSavingImage = false;
+      update();
+    }
+  }
 
   void generateRandomBarcode() {
     final random = Random();
@@ -103,6 +156,7 @@ class EditionModeleBoutiquePageVctl
     haveCommission = item.haveCommission ?? false;
     prixMaxCtl.text = item.prixMax.value.toString();
     codeBarreCtl.text = item.codeBarre ?? "";
+    images = item.images;
   }
 
   @override
