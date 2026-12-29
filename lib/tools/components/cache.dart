@@ -50,7 +50,7 @@ abstract class Cache {
   }
 
   static Future<bool?> getBool(String key) async {
-    try {
+    try { 
       var pref = await _getPrefs();
       return pref.getBool(key);
     } catch (e) {
