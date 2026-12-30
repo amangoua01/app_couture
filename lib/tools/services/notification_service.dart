@@ -14,7 +14,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
 
 /// Type de données (champ `data.type` du message FCM) qui déclenche l'alerte
-/// plein écran "commande Mall" : les commandes Mall passent trop souvent
+/// sonore "commande Mall" : les commandes Mall passent trop souvent
 /// inaperçues dans une notification classique.
 const _typeCommandeMallUrgente = 'nouvelle_commande_mall';
 
@@ -80,9 +80,9 @@ abstract class NotificationService {
             importance: Importance.max,
             priority: Priority.max,
             category: AndroidNotificationCategory.call,
-            // Fait remonter l'app par-dessus l'écran verrouillé, comme un
-            // appel entrant, même app fermée.
-            fullScreenIntent: true,
+            // Pas de `fullScreenIntent` : Google Play réserve cette permission
+            // aux alarmes et aux appels. L'écran d'alerte s'ouvre à l'appui sur
+            // la notification, ou directement si l'app est déjà ouverte.
             playSound: true,
             // Flux "sonnerie d'appel" : plus fiable que le flux "alarme"
             // (curseur de volume séparé, souvent ignoré par l'utilisateur).
@@ -166,7 +166,7 @@ abstract class NotificationService {
     }
   }
 
-  /// Si l'app a été lancée (démarrage à froid, plein écran ou appui sur la
+  /// Si l'app a été lancée (démarrage à froid par appui sur la
   /// notification) à cause d'une commande Mall urgente, rouvre directement
   /// l'écran d'alerte. À appeler une fois l'accueil prêt (pas avant
   /// [setup], le `GetMaterialApp` n'existe pas encore à ce moment-là).
