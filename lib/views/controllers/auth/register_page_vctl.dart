@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:ateliya/services/voix_guide.dart';
 import 'package:ateliya/api/auth_api.dart';
 import 'package:ateliya/api/pays_api.dart';
@@ -15,6 +17,7 @@ import 'package:get/get.dart';
 class RegisterPageVctl extends SessionManagerViewController {
   final paysApi = PaysApi();
   Pays? selectedPays;
+  List<Pays> _paysCache = [];
   final emailCtl = TextEditingController();
   final passwordCtl = TextEditingController();
   final codeParrainCtl = TextEditingController();
@@ -22,12 +25,32 @@ class RegisterPageVctl extends SessionManagerViewController {
   final api = AuthApi();
   bool showPassword = false;
 
+  @override
+  void onInit() {
+    super.onInit();
+    _preselectPays();
+  }
+
   Future<List<Pays>> fetchPays() async {
+    if (_paysCache.isNotEmpty) return _paysCache;
     final response = await paysApi.getAllPays();
-    if (response.status) {
-      return response.data!;
-    } else {
-      return [];
+    _paysCache = response.status ? (response.data ?? []) : [];
+    return _paysCache;
+  }
+
+  /// Pré-sélectionne le pays détecté depuis la langue/région du téléphone, pour
+  /// épargner ce choix à l'utilisateur. Reste visible et modifiable.
+  Future<void> _preselectPays() async {
+    final liste = await fetchPays();
+    final deviceCode = ui.PlatformDispatcher.instance.locale.countryCode;
+    if (deviceCode == null || liste.isEmpty) return;
+
+    for (final p in liste) {
+      if ((p.code ?? '').toUpperCase() == deviceCode.toUpperCase()) {
+        selectedPays = p;
+        update();
+        break;
+      }
     }
   }
 
