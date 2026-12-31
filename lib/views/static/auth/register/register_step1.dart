@@ -26,10 +26,9 @@ class RegisterStep1 extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            SikaBulle(
+            const SikaBulle(
               cle: 'inscription_1',
               texte: Narration.inscriptionEtape1,
-              actif: ctl.currentPage == 0,
             ),
             const Gap(6),
             CDropDownFormField<Pays>(
@@ -199,39 +198,6 @@ class RegisterStep1 extends StatelessWidget {
                 icon: Icon(
                   ternaryFn(
                     condition: ctl.showPassword,
-                    ifTrue: Icons.remove_red_eye,
-                    ifFalse: Icons.visibility_off,
-                  ),
-                  color: Colors.grey,
-                  size: 20,
-                ),
-              ),
-            ),
-            CTextFormField(
-              controller: ctl.confirmPasswordCtl,
-              require: true,
-              obscureText: ctl.showConfirmPassword,
-              externalLabel: "Confirmer le mot de passe",
-              hintText: "••••••••",
-              prefixIcon: const Icon(
-                Icons.lock_outline_rounded,
-                color: AppColors.primary,
-                size: 20,
-              ),
-              validator: (value) {
-                if (value != ctl.passwordCtl.text) {
-                  return "Les mots de passe ne correspondent pas";
-                }
-                return null;
-              },
-              suffixIcon: IconButton(
-                onPressed: () {
-                  ctl.showConfirmPassword = !ctl.showConfirmPassword;
-                  ctl.update();
-                },
-                icon: Icon(
-                  ternaryFn(
-                    condition: ctl.showConfirmPassword,
                     ifTrue: Icons.remove_red_eye,
                     ifFalse: Icons.visibility_off,
                   ),

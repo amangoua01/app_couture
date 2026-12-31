@@ -13,46 +13,14 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class RegisterPageVctl extends SessionManagerViewController {
-  final pageCtl = PageController();
-  int currentPage = 0;
   final paysApi = PaysApi();
   Pays? selectedPays;
   final emailCtl = TextEditingController();
   final passwordCtl = TextEditingController();
   final codeParrainCtl = TextEditingController();
-  final confirmPasswordCtl = TextEditingController();
   final formKey1 = GlobalKey<FormState>();
-  final formKey2 = GlobalKey<FormState>();
-  final nomEntrepriseCtl = TextEditingController();
-  final telEntrepriseCtl = TextEditingController();
-  final emailEntrepriseCtl = TextEditingController();
   final api = AuthApi();
   bool showPassword = false;
-  bool showConfirmPassword = false;
-
-
-
-  @override
-  void onInit() {
-    super.onInit();
-    nomEntrepriseCtl.addListener(() => update());
-  }
-
-  void onNext() {
-    if (currentPage < 1) {
-      if (formKey1.currentState!.validate()) {
-        currentPage++;
-        pageCtl.animateToPage(
-          currentPage,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-        );
-        update();
-      }
-    } else {
-      submit();
-    }
-  }
 
   Future<List<Pays>> fetchPays() async {
     final response = await paysApi.getAllPays();
@@ -63,20 +31,10 @@ class RegisterPageVctl extends SessionManagerViewController {
     }
   }
 
-  void onPrev() {
-    if (currentPage > 0) {
-      currentPage--;
-      pageCtl.animateToPage(
-        currentPage,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
-      update();
-    }
-  }
-
+  /// Inscription en une étape : l'entreprise est créée avec un nom provisoire,
+  /// modifiable ensuite depuis Profil > Mon entreprise.
   Future<void> submit() async {
-    if (formKey2.currentState!.validate()) {
+    if (formKey1.currentState!.validate()) {
       final rep = await CChoiceMessageDialog.show(
         title: "Confirmation",
         message: "Voulez-vous vraiment créer ce compte ?",
@@ -86,10 +44,10 @@ class RegisterPageVctl extends SessionManagerViewController {
         final data = UserRegisterDto(
           email: emailCtl.text,
           password: passwordCtl.text,
-          confirmPassword: confirmPasswordCtl.text,
-          denominationEntreprise: nomEntrepriseCtl.text,
-          emailEntreprise: emailEntrepriseCtl.text,
-          numeroEntreprise: telEntrepriseCtl.text,
+          confirmPassword: passwordCtl.text,
+          denominationEntreprise: "Mon entreprise",
+          emailEntreprise: "",
+          numeroEntreprise: "",
           pays: selectedPays!.id!,
           device: Env.deviceType,
           codeParrain: codeParrainCtl.text,

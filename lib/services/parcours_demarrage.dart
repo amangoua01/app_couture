@@ -16,13 +16,10 @@ abstract class Narration {
       "Pas encore de compte ? Touchez S'inscrire, tout en bas.";
 
   static const inscriptionEtape1 =
-      "Bienvenue sur Ateliya ! Créer votre compte prend deux minutes, en deux étapes. "
-      "Étape un : choisissez votre pays, écrivez votre adresse e-mail, puis choisissez un mot de passe "
-      "et écrivez-le une seconde fois. Le code parrain est facultatif. Touchez Suivant quand c'est fait.";
-
-  static const inscriptionEtape2 =
-      "Étape deux, la dernière ! Écrivez le nom de votre atelier ou de votre boutique, puis votre numéro de téléphone. "
-      "L'e-mail de l'entreprise est facultatif. Touchez S'inscrire, et je vous guiderai ensuite pour préparer votre espace.";
+      "Bienvenue sur Ateliya ! Créer votre compte prend une minute. "
+      "Choisissez votre pays, écrivez votre adresse e-mail, puis choisissez un mot de passe. "
+      "Le code parrain est facultatif. Touchez S'inscrire quand c'est fait : "
+      "je vous guiderai ensuite pour préparer votre espace et nommer votre entreprise.";
 
   static const motDePasseOublie =
       "Pas de souci, cela arrive. Écrivez l'adresse e-mail de votre compte, puis touchez Envoyer le code. "
